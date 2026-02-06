@@ -40,26 +40,31 @@ namespace QuickTranslator.Avalonia.Services
         /// </summary>
         public string ConvertToHanViet(string chineseText)
         {
-            if (string.IsNullOrWhiteSpace(chineseText))
-                return string.Empty;
+            CharRange[] mappingArray;
+            return ConvertToHanViet(chineseText, out mappingArray);
+        }
 
-            // Cache result if same text
-            if (chineseText == _lastChineseText)
-                return _lastHanVietResult;
+        /// <summary>
+        /// Convert Chinese text to Han Viet phonetic notation with mapping array
+        /// </summary>
+        public string ConvertToHanViet(string chineseText, out CharRange[] chineseHanVietMappingArray)
+        {
+            if (string.IsNullOrWhiteSpace(chineseText))
+            {
+                chineseHanVietMappingArray = Array.Empty<CharRange>();
+                return string.Empty;
+            }
 
             try
             {
                 // Use TranslatorEngine static method to convert Chinese to Han Viet
-                CharRange[] mappingArray;
-                string hanViet = TranslatorEngine.TranslatorEngine.ChineseToHanViet(chineseText, out mappingArray);
-                
-                _lastChineseText = chineseText;
-                _lastHanVietResult = hanViet;
+                string hanViet = TranslatorEngine.TranslatorEngine.ChineseToHanViet(chineseText, out chineseHanVietMappingArray);
                 
                 return hanViet;
             }
             catch (Exception ex)
             {
+                chineseHanVietMappingArray = Array.Empty<CharRange>();
                 return $"[Error converting: {ex.Message}]";
             }
         }
@@ -93,16 +98,28 @@ namespace QuickTranslator.Avalonia.Services
         /// </summary>
         public string ConvertToVietnamesePhrase(string chineseText)
         {
+            CharRange[] chinesePhraseRanges;
+            CharRange[] vietPhraseRanges;
+            return ConvertToVietnamesePhrase(chineseText, out chinesePhraseRanges, out vietPhraseRanges);
+        }
+
+        /// <summary>
+        /// Convert Chinese to Vietnamese phrases with mapping arrays
+        /// </summary>
+        public string ConvertToVietnamesePhrase(string chineseText, out CharRange[] chinesePhraseRanges, out CharRange[] vietPhraseRanges)
+        {
             if (string.IsNullOrWhiteSpace(chineseText))
+            {
+                chinesePhraseRanges = Array.Empty<CharRange>();
+                vietPhraseRanges = Array.Empty<CharRange>();
                 return string.Empty;
+            }
 
             try
             {
                 // wrapType: 0=none, 1=square brackets, 2=curly braces
                 // translationAlgorithm: 1=pronouns, 2=pronouns+names, 3=pronouns+names+vietphrase
                 // prioritizedName: true to prioritize name translations
-                CharRange[] chinesePhraseRanges;
-                CharRange[] vietPhraseRanges;
                 
                 Logger.Info($"Converting to VietPhrase: '{chineseText.Substring(0, Math.Min(50, chineseText.Length))}'...");
                 
@@ -128,6 +145,8 @@ namespace QuickTranslator.Avalonia.Services
             {
                 Logger.Error($"Vietnamese phrase conversion error: {ex.Message}");
                 Logger.Error($"Stack trace: {ex.StackTrace}");
+                chinesePhraseRanges = Array.Empty<CharRange>();
+                vietPhraseRanges = Array.Empty<CharRange>();
                 return $"[Translation error: {ex.Message}]";
             }
         }

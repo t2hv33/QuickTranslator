@@ -94,13 +94,55 @@ public partial class UpdateDictionaryViewModel : ViewModelBase
 
         // Set the selected text
         ChineseText = selectedText.Trim();
-        IsChineseReadOnly = true;
+        IsChineseReadOnly = false; // Allow editing to trim or adjust Chinese text
 
         // Get Han Viet conversion
         HanVietText = _translationService.ConvertToHanViet(ChineseText);
 
         // Load existing value if it exists
         LoadExistingValue();
+    }
+
+    /// <summary>
+    /// Update HanViet and Vietnamese preview when Chinese text changes
+    /// </summary>
+    partial void OnChineseTextChanged(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            HanVietText = "";
+            return;
+        }
+
+        try
+        {
+            // Update Han Viet in real-time
+            HanVietText = _translationService.ConvertToHanViet(value);
+            
+            // Update Vietnamese preview if text already exists in dictionary
+            LoadExistingValue();
+            
+            // If no existing value and Vietnamese text is empty, show preview
+            if (string.IsNullOrWhiteSpace(VietnameseText))
+            {
+                // Show Vietnamese phrase preview if available, otherwise HanViet
+                string vietPhrasePreview = _translationService.ConvertToVietnamesePhrase(value);
+                
+                if (!string.IsNullOrWhiteSpace(vietPhrasePreview) && vietPhrasePreview != value)
+                {
+                    VietnameseText = vietPhrasePreview; // Auto-fill with VietPhrase translation
+                }
+                else
+                {
+                    VietnameseText = HanVietText; // Fallback to HanViet if no VietPhrase
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Services.Logger.Error($"Error updating preview: {ex.Message}");
+            HanVietText = "[Error]";
+        }
     }
 
     private void LoadExistingValue()
