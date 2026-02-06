@@ -666,12 +666,16 @@ namespace WeifenLuo.WinFormsUI.Docking
                 return DockHelper.IsDockStateValid(dockState, DockAreas);
         }
 
-        private ContextMenu m_tabPageContextMenu = null;
+        // ContextMenu is deprecated and not available in .NET 8+
+        // Use TabPageContextMenuStrip instead
+        // private ContextMenu m_tabPageContextMenu = null;
+        /*
         public ContextMenu TabPageContextMenu
         {
             get	{	return m_tabPageContextMenu;	}
             set	{	m_tabPageContextMenu = value;	}
         }
+        */
 
         private string m_toolTipText = null;
         public string ToolTipText

@@ -191,6 +191,9 @@ namespace WeifenLuo.WinFormsUI.Docking
             return DockHandler.IsDockStateValid(dockState);
         }
 
+        // ContextMenu is deprecated and not available in .NET 8+
+        // Use TabPageContextMenuStrip instead
+        /*
         [LocalizedCategory("Category_Docking")]
         [LocalizedDescription("DockContent_TabPageContextMenu_Description")]
         [DefaultValue(null)]
@@ -199,6 +202,7 @@ namespace WeifenLuo.WinFormsUI.Docking
             get	{	return DockHandler.TabPageContextMenu;	}
             set	{	DockHandler.TabPageContextMenu = value;	}
         }
+        */
 
         [LocalizedCategory("Category_Docking")]
         [LocalizedDescription("DockContent_TabPageContextMenuStrip_Description")]

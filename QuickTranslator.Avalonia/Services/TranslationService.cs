@@ -1,0 +1,210 @@
+using System;
+using System.IO;
+using System.Text;
+using TranslatorEngine;
+
+namespace QuickTranslator.Avalonia.Services
+{
+    /// <summary>
+    /// Service wrapper for TranslatorEngine library
+    /// Integrates the existing business logic with Avalonia UI
+    /// </summary>
+    public class TranslationService
+    {
+        private bool _dictionariesLoaded = false;
+        private string _lastChineseText = string.Empty;
+        private string _lastHanVietResult = string.Empty;
+
+        public TranslationService()
+        {
+            try
+            {
+                // Load all dictionaries using TranslatorEngine static methods
+                TranslatorEngine.TranslatorEngine.LoadDictionaries();
+                
+                _dictionariesLoaded = true;
+                Console.WriteLine("✅ TranslatorEngine dictionaries loaded successfully!");
+                Console.WriteLine($"   VietPhrase entries: {TranslatorEngine.TranslatorEngine.GetVietPhraseDictionaryCount()}");
+                Console.WriteLine($"   PhienAm entries: {TranslatorEngine.TranslatorEngine.GetPhienAmDictionaryCount()}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"⚠️ TranslatorEngine initialization warning: {ex.Message}");
+                Console.WriteLine("   Some dictionaries may not be available");
+                _dictionariesLoaded = false;
+            }
+        }
+
+        /// <summary>
+        /// Convert Chinese text to Han Viet phonetic notation
+        /// </summary>
+        public string ConvertToHanViet(string chineseText)
+        {
+            if (string.IsNullOrWhiteSpace(chineseText))
+                return string.Empty;
+
+            // Cache result if same text
+            if (chineseText == _lastChineseText)
+                return _lastHanVietResult;
+
+            try
+            {
+                // Use TranslatorEngine static method to convert Chinese to Han Viet
+                CharRange[] mappingArray;
+                string hanViet = TranslatorEngine.TranslatorEngine.ChineseToHanViet(chineseText, out mappingArray);
+                
+                _lastChineseText = chineseText;
+                _lastHanVietResult = hanViet;
+                
+                return hanViet;
+            }
+            catch (Exception ex)
+            {
+                return $"[Error converting: {ex.Message}]";
+            }
+        }
+
+        /// <summary>
+        /// Get dictionary meaning for Chinese text
+        /// </summary>
+        public string GetMeaning(string chineseText)
+        {
+            if (string.IsNullOrWhiteSpace(chineseText))
+                return string.Empty;
+
+            try
+            {
+                // Use TranslatorEngine to get meanings
+                int phraseLength;
+                string meanings = TranslatorEngine.TranslatorEngine.ChineseToMeanings(chineseText, out phraseLength);
+                
+                return !string.IsNullOrEmpty(meanings) 
+                    ? meanings 
+                    : "No dictionary entries found.";
+            }
+            catch (Exception ex)
+            {
+                return $"Dictionary lookup error: {ex.Message}";
+            }
+        }
+
+        /// <summary>
+        /// Convert Chinese to Vietnamese phrases
+        /// </summary>
+        public string ConvertToVietnamesePhrase(string chineseText)
+        {
+            if (string.IsNullOrWhiteSpace(chineseText))
+                return string.Empty;
+
+            try
+            {
+                // wrapType: 0=none, 1=square brackets, 2=curly braces
+                // translationAlgorithm: 1=pronouns, 2=pronouns+names, 3=pronouns+names+vietphrase
+                // prioritizedName: true to prioritize name translations
+                CharRange[] chinesePhraseRanges;
+                CharRange[] vietPhraseRanges;
+                
+                string vietPhrase = TranslatorEngine.TranslatorEngine.ChineseToVietPhrase(
+                    chineseText, 
+                    wrapType: 0, 
+                    translationAlgorithm: 3, 
+                    prioritizedName: false,
+                    out chinesePhraseRanges,
+                    out vietPhraseRanges
+                );
+                
+                return vietPhrase;
+            }
+            catch (Exception ex)
+            {
+                return $"Vietnamese phrase conversion error: {ex.Message}";
+            }
+        }
+
+        /// <summary>
+        /// Convert single Chinese character to Han Viet
+        /// </summary>
+        public string ConvertCharacterToHanViet(char character)
+        {
+            try
+            {
+                return TranslatorEngine.TranslatorEngine.ChineseToHanViet(character);
+            }
+            catch
+            {
+                return character.ToString();
+            }
+        }
+
+        /// <summary>
+        /// Check if text is all Chinese characters
+        /// </summary>
+        public bool IsAllChinese(string text)
+        {
+            return TranslatorEngine.TranslatorEngine.IsAllChinese(text);
+        }
+
+        /// <summary>
+        /// Load a translation file
+        /// </summary>
+        public bool LoadFile(string filePath)
+        {
+            try
+            {
+                return File.Exists(filePath);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Save translation to file
+        /// </summary>
+        public bool SaveFile(string filePath, string content)
+        {
+            try
+            {
+                File.WriteAllText(filePath, content, Encoding.UTF8);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Get statistics about loaded dictionaries
+        /// </summary>
+        public string GetStatistics()
+        {
+            try
+            {
+                var stats = new StringBuilder();
+                stats.AppendLine("📚 Dictionary Statistics:");
+                stats.AppendLine($"   Status: {(_dictionariesLoaded ? "Loaded ✅" : "Not loaded ❌")}");
+                
+                if (_dictionariesLoaded)
+                {
+                    stats.AppendLine($"   VietPhrase entries: {TranslatorEngine.TranslatorEngine.GetVietPhraseDictionaryCount()}");
+                    stats.AppendLine($"   PhienAm entries: {TranslatorEngine.TranslatorEngine.GetPhienAmDictionaryCount()}");
+                    stats.AppendLine($"   Names (Main): {TranslatorEngine.TranslatorEngine.GetNameDictionaryCount(true)}");
+                    stats.AppendLine($"   Names (Secondary): {TranslatorEngine.TranslatorEngine.GetNameDictionaryCount(false)}");
+                }
+                
+                return stats.ToString();
+            }
+            catch (Exception ex)
+            {
+                return $"Statistics error: {ex.Message}";
+            }
+        }
+
+        /// <summary>
+        /// Check if dictionaries are loaded and ready
+        /// </summary>
+        public bool IsReady => _dictionariesLoaded;
+    }
+}

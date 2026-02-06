@@ -143,6 +143,13 @@ namespace TranslatorEngine
 					break;
 				}
 			}
+			
+			// If the value is empty (key= with no path), return empty string (optional dictionary)
+			if (string.IsNullOrWhiteSpace(text))
+			{
+				throw new FileNotFoundException("Dictionary Not Found: " + DictionaryConfigurationHelper.directoryPath);
+			}
+			
 			if (!Path.IsPathRooted(text))
 			{
 				text = Path.Combine(DictionaryConfigurationHelper.directoryPath, text);

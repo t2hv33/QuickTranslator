@@ -1,0 +1,2037 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Convert truyện tiếng trung kiểu Vietphrase từ trình duyệt web">
+    <meta name="keywords" content="convert, vietphrase">
+    <meta name="author" content="Me, Moi, Tôi">
+    <meta name="title" content="Vietphrase Translator Thanh">
+    <title>Vietphrase Translator</title>
+    <style>
+        :root {
+            --bg-color: #FFFFFF;
+            --text-color: #1A1A1A;
+            --font-family: 'Georgia, serif';
+            --font-size: 16px;
+            --line-height: 1.5;
+            --paragraph-spacing: 1em;
+        }
+        
+        html {
+            color-scheme: light dark;
+        }
+
+        body {
+            display: flex;
+            width: 100svw;
+            height: 100vh;
+            height: 97.8svh;
+            margin: 0px;
+            padding: 0px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-family);
+            transition: background-color 0.3s, color 0.3s;
+            /* white-space: unset; */
+        }
+
+        #leftSide {
+            display: inline-block;
+            top: 0%;
+            width: 30%;
+            height: 100%;
+            margin: 0px;
+            padding: 4px;
+            resize: horizontal;
+        }
+
+        .topLabel {
+            margin: 0px 10px 0px 10px;
+            padding: 0px 10px 0px 10px;
+            cursor: pointer;
+        }
+
+        .contentBox {
+            width: 100%;
+            height: 100%;
+            overflow: scroll;
+            text-align: justify;
+            white-space: pre-wrap;
+            line-height: var(--line-height);
+            display: none;
+            overflow-x: hidden;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-family);
+            font-size: var(--font-size);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        #boxTuDien {
+            display: none;
+            top: 0%;
+            left: 0%;
+            margin: 0px;
+            padding: 0px;
+            overflow-x: hidden;
+            white-space: wrap;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-family);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        #boxTrung {
+            display: block;
+            top: 0%;
+            left: 0%;
+            margin: 0px;
+            padding: 0px;
+            width: 100%;
+            height: 100%;
+            resize: none;
+            border: none;
+            overflow-x: hidden;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-family);
+            font-size: var(--font-size);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        #boxTrung:focus {
+            border: none;
+            outline: none;
+            overflow-y: hidden;
+        }
+
+        #boxVp p, #boxPhienAm p {
+            margin: 0 0 var(--paragraph-spacing) 0;
+            padding: 0;
+        }
+
+        #rightSide {
+            display: block;
+            top: 0%;
+            width: 69.4%;
+            height: 100%;
+            margin: 0px;
+            padding: 4px;
+        }
+
+        #menu {
+            position: absolute;
+            right: 10px;
+            background-color: aliceblue;
+            cursor: pointer;
+        }
+
+        #boxVp {
+            white-space: pre-wrap;
+            overflow-x: hidden;
+        }
+
+        #boxPhienAm {
+            font-size: 1.5em;
+        }
+
+        .menu {
+            display: none;
+            width: fit-content;
+        }
+
+        .contextMenu {
+            display: none;
+            margin: 0px;
+            padding: 0px;
+            white-space: nowrap;
+        }
+
+        .menuItem {
+            --background_menuItem: rgb(218, 218, 144);
+            background-color: var(--background_menuItem);
+            padding: 10px;
+        }
+
+        .menuItem:hover {
+            filter: brightness(.5);
+            transition: 600ms;
+        }
+
+        #mainMenu {
+            margin: 3px;
+            padding: 3px;
+            position: absolute;
+            display: none;
+        }
+
+        #boxVp_contextMenu {
+            position: absolute;
+        }
+
+        .form {
+            border: solid thin;
+            border-radius: 2em;
+            padding: 1.2em;
+        }
+
+        .frmFooter {
+            display: flex;
+            justify-content: space-evenly;
+        }
+
+        .popupForm {
+            position: absolute;
+            background-color: rgb(165, 158, 95);
+        }
+
+        #frmOptions {
+            width: 35em;
+        }
+
+        fieldset {
+            border-radius: 1em;
+            margin-bottom: .8em;
+        }
+
+        legend {
+            font-weight: 580;
+        }
+
+        [contenteditable] {
+            background-color: whitesmoke;
+            outline: solid 1px pink;
+            overflow: hidden;
+            text-overflow: clip;
+            word-break: break-all;
+        }
+
+        #frmOptions_lblLimiter {
+            display: none;
+            padding: 0em 0em 0em 1.6em;
+        }
+
+        #limiter {
+            width: 1em;
+        }
+
+        #dictContainer {
+            display: block;
+            width: 100%;
+            border: solid 1px;
+        }
+
+        .ordCol {
+            display: inline-block;
+            width: 2em;
+        }
+
+        .nameCol {
+            display: inline-block;
+            width: 10em;
+        }
+
+        .lastCol {
+            display: inline-block;
+            width: auto;
+        }
+
+        .tableHeader {
+            display: inline-block;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        #frmOptionsFooter {
+            display: inline-flex;
+        }
+
+        /* [type="file"] {
+            width: 1px;
+            height: 1px;
+        } */
+
+        .warning {
+            display: none;
+            color: red;
+            font-weight: 400;
+        }
+
+        #frmUpdate {
+            width: 25em;
+            position: absolute;
+        }
+
+        .highlight {
+            color:red;
+            background-color: yellow;
+        }
+
+        /* Webpage Translator Modal */
+        #modalOverlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+
+        #frmWebpage {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border: 2px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+            width: 500px;
+            max-width: 90%;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+        }
+
+        #frmWebpage input[type="text"] {
+            width: calc(100% - 18px);
+            padding: 8px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        #frmWebpage .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        #frmWebpage button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        #frmWebpage .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        #frmWebpage .btn-primary:hover {
+            background: #0056b3;
+        }
+
+        #frmWebpage .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        #frmWebpage .btn-secondary:hover {
+            background: #545b62;
+        }
+
+        #frmWebpage .loading {
+            display: none;
+            color: #007bff;
+            margin: 10px 0;
+        }
+
+        #frmWebpage .error {
+            display: none;
+            color: red;
+            margin: 10px 0;
+            font-size: 13px;
+        }
+    </style>
+
+    <script type="text/javascript">
+        "use strict";
+        let dictNames = {};
+        let tmpNames = JSON.parse(localStorage.getItem('tmpNames')) || {};
+        let dictVP = {};
+        let tmpVP = JSON.parse(localStorage.getItem('tmpVP')) || {};
+        let extraDicts = [];
+        let newDicts = [];
+        let dictReady = { PhienAm: false, Vietphrase: false, Names: false };
+        let learnChineseChars = localStorage.getItem('learnChineseChars') || '';
+        let dictPhienAm = JSON.parse(localStorage.getItem('dictPhienAm')) || {};
+        if (JSON.stringify(dictPhienAm) != '{}') dictReady.PhienAm = true;
+        let Options = JSON.parse(localStorage.getItem('Options')) || { bracket: true, oneMeaning: false, limiter: ';', dichLieuTru: false, theme: 'default', fontFamily: 'Georgia, serif', fontSize: 16, lineHeight: 1.5, paragraphSpacing: 1 };
+        let selectedChineseText = '';
+        let VpHighlight = '', PhienAmHighlight = '';
+        const marks = ['。', '，', '、','“', '”', '！', '？', '\n', '：', '.', ',', '!', '?'];
+        let firstClick = true; //De danh choi
+
+        let rawVP, rawNames, rawPhienAm;
+        let frVP = new FileReader(), frNames = new FileReader(), frPhienAm = new FileReader();
+        frVP.onload = function (event) { rawVP = event.target.result.trim(); }
+        frNames.onload = function (event) { rawNames = event.target.result.trim(); }
+        frPhienAm.onload = function (event) { rawPhienAm = event.target.result.trim(); }
+
+    </script>
+</head>
+
+<body>
+    <fieldset id="leftSide">
+        <legend>
+            <span id="lblTuDien" class="topLabel">Từ điển</span>|
+            <span id="lblTrung" class="topLabel">Trung</span>|
+            <button id="btnTranslateClipboard" class="topLabel" accesskey="t" style="cursor: pointer; padding: 2px 8px; border: 1px solid #ccc; border-radius: 3px; background: #f0f0f0; font-size: 0.9em;" title="Dịch nội dung từ clipboard&#10;Hotkey: Alt+T (Windows/Linux) hoặc Control+Option+T (Mac)">📋 <u>T</u>ranslate From Clipboard</button>
+            <button id="btnRetranslate" class="topLabel" accesskey="r" style="cursor: pointer; padding: 2px 8px; border: 1px solid #ccc; border-radius: 3px; background: #f0f0f0; font-size: 0.9em;" title="Dịch lại nội dung hiện tại (sau khi update từ điển)&#10;Hotkey: Alt+R (Windows/Linux) hoặc Control+Option+R (Mac)">🔄 <u>R</u>e-translate</button>
+            <button id="btnWebpage" class="topLabel" accesskey="w" style="cursor: pointer; padding: 2px 8px; border: 1px solid #ccc; border-radius: 3px; background: #f0f0f0; font-size: 0.9em;" title="Dịch nội dung từ trang web&#10;Hotkey: Alt+W (Windows/Linux) hoặc Control+Option+W (Mac)">🌐 Dịch <u>W</u>eb</button>
+        </legend>
+        <div id="boxTuDien" class="contentBox">Tra nghĩa từ điển từ ở khung bên phải</div>
+        <textarea id="boxTrung" class="contentBox" spellcheck="false" placeholder="Nhập tiếng Trung ở đây"></textarea>
+    </fieldset>
+
+    <fieldset id="rightSide">
+        <legend>
+            <span id="lblVp" class="topLabel">Vietphrase</span>|
+            <span id="lblPhienAm" class="topLabel">Phiên Âm</span>|
+            <span id="lblTuLap" class="topLabel"  style='display:none;'>Từ lặp</span>
+            <span id='lblMenu' class="topLabel">...</span>
+        </legend>
+        <div id="boxVp" class="contentBox">Sau khi dán text Trung vào khung bên trái, bấm qua chỗ khác để hiện Vietphrase ở đây</div>
+        <div id="boxPhienAm" class="contentBox">Phiên âm hiện ở đây</div>
+        <div id="boxTuLap" class="contentBox" style="display:block;">
+            <br>Nếu đây là lần đầu tiên chạy chương trình, bạn bấm vào nút ... ở trên, chọn Options để tải các từ điển cần thiết cho chương trình.
+
+Các từ điển cần thiết là Phiên Âm, Names, Vietphrase. Các từ điển giải nghĩa để hiện ở khung bên trái khi bạn click 1 chữ ở khung Vietphrase hoặc Phiên Âm.
+
+Ở khung Phiên Âm,có thể Double-Click 1 chữ nào đó để chuyển nó qua chữ Trung, double-click lần nữa để trở về Hán Việt.
+
+Nếu thích bạn có thể Save (Ctrl+S) file này về máy để sử dụng trên máy của bạn mà không cần nối mạng. File này đang host trên hosting miễn phí nên nếu Save lại có thể dính các đoạn mã quảng cáo được chèn vào.
+
+
+<a href="?cosan">Dùng thử với từ điển tạm</a>  
+        </div>
+    </fieldset>
+
+    <!--  contextMenu in Vietphrase Box-->
+    <div id="boxVp_contextMenu" class="contextMenu">
+        <div id="ctxtMenu_editVp" class="menuItem">Edit Vietphrase</div>
+        <div id="ctxtMenu_editName" class="menuItem">Edit Name</div>
+    </div>
+
+    <!-- Webpage Translator Modal -->
+    <div id="modalOverlay"></div>
+    <div id="frmWebpage">
+        <h3 style="margin-top: 0;">🌐 Translate Webpage</h3>
+        <p style="font-size: 13px; color: #666; margin: 5px 0;">Paste URL của trang web tiếng Trung bạn muốn dịch:</p>
+        <input type="text" id="webpageUrl" placeholder="https://example.com" />
+        <div class="loading" id="webpageLoading">⏳ Đang tải nội dung...</div>
+        <div class="error" id="webpageError"></div>
+        <div class="btn-group">
+            <button class="btn-primary" id="btnFetchWebpage">Fetch & Translate</button>
+            <button class="btn-secondary" id="btnCancelWebpage">Cancel</button>
+        </div>
+    </div>
+
+    <!--Main menu-->
+    <div class="menu" id="mainMenu">
+        <div id="menuOptions" class="menuItem">Options</div>
+        <div id="menuExportVp" class="menuItem">Export Vietphrase</div>
+        <div id="menuExportNames" class="menuItem">Export Names</div>
+    </div>
+
+    <!-- ----------Form Options---------------- -->
+    <div class="form popupForm" id="frmOptions">
+        <fieldset>
+            <legend title="Giao diện và hiển thị">Hiển thị</legend>
+            <table>
+                <tr>
+                    <td title="Chọn theme màu cho màn hình đọc">
+                        <label for="frmOptions_theme">Theme:</label>
+                        <select id="frmOptions_theme">
+                            <option value="default">Default (Ngày)</option>
+                            <option value="sepia">Sepia (Ấm)</option>
+                            <option value="green">Green (Lá phong)</option>
+                            <option value="dark">Dark (Đêm)</option>
+                        </select>
+                    </td>
+                    <td title="Chọn font chữ cho văn bản">
+                        <label for="frmOptions_fontFamily">Font:</label>
+                        <select id="frmOptions_fontFamily">
+                            <option value="Georgia, serif">Georgia</option>
+                            <option value="'Times New Roman', Times, serif">Times New Roman</option>
+                            <option value="'Palatino Linotype', 'Book Antiqua', Palatino, serif">Palatino</option>
+                            <option value="'Noto Serif', serif">Noto Serif</option>
+                            <option value="Arial, sans-serif">Arial</option>
+                            <option value="Verdana, sans-serif">Verdana</option>
+                        </select>
+                    </td>
+                    <td title="Kích thước chữ">
+                        <label for="frmOptions_fontSize">Size:</label>
+                        <select id="frmOptions_fontSize">
+                            <option value="14">14px</option>
+                            <option value="16">16px</option>
+                            <option value="18">18px</option>
+                            <option value="20">20px</option>
+                            <option value="22">22px</option>
+                        </select>
+                    </td>
+                    <td title="Khoảng cách giữa các dòng">
+                        <label for="frmOptions_lineHeight">Line:</label>
+                        <select id="frmOptions_lineHeight">
+                            <option value="0.5">0.5</option>
+                            <option value="1.0">1.0</option>
+                            <option value="1.2">1.2</option>
+                            <option value="1.4">1.4</option>
+                            <option value="1.5">1.5</option>
+                            <option value="1.6">1.6</option>
+                            <option value="1.8">1.8</option>
+                            <option value="2.0">2.0</option>
+                        </select>
+                    </td>
+                    <td title="Khoảng cách giữa các đoạn (paragraph)">
+                        <label for="frmOptions_paragraphSpacing">Para:</label>
+                        <select id="frmOptions_paragraphSpacing">
+                            <option value="0">0em</option>
+                            <option value="0.3">0.3em</option>
+                            <option value="0.5">0.5em</option>
+                            <option value="0.8">0.8em</option>
+                            <option value="1">1em</option>
+                            <option value="1.2">1.2em</option>
+                            <option value="1.5">1.5em</option>
+                            <option value="2">2em</option>
+                        </select>
+                    </td>
+                </tr>
+            </table>
+        </fieldset>
+        <fieldset>
+            <legend title="Các tùy chọn này chỉ có tác dụng với bản convert Vietphrase">Các tùy chọn</legend>
+            <table>
+                <tr>
+                    <td title="Dùng [] bao quanh Vietphrase"><input type="checkbox" id="frmOptions_bracket">Dùng []</td>
+                    <td title="Nếu Vietphrase có nhiều nghĩa, chỉ dùng nghĩa đầu tiên"><input type="checkbox"
+                            id='frmOptions_oneMeaning'>Vietphrase Một nghĩa<div id='frmOptions_lblLimiter'
+                            title="Dấu cách giữa các nghĩa. Có thể nhập nhiều ký tự, VD: /| để dùng cả / và |">Dấu cách giữa các nghĩa<input
+                                id="frmOptions_limiter" type="text" minlength="1" maxlength="10"
+                                placeholder="VD: /| hoặc /"></div>
+                    </td>
+                    <td title="Xoá các chữ đích, liễu, trứ trong bản convert Vietphrase cho dễ đọc"><input
+                            type="checkbox" id="frmOptions_dichLieuTru">Xóa Đích Liễu Trứ</td>
+                </tr>
+            </table>
+        </fieldset>
+        <fieldset>
+            <legend title="Các từ điển này được lưu vào trình duyệt của bạn">Các từ điển cần thiết</legend>
+            <div>
+                <div>
+                    <span title="Bấm để tải từ điển từ máy tính của bạn"
+                        style="width:22em; display: inline-block;"><label for="inFilePhienAm">Phiên
+                            Âm</label>
+                        <input type="file" id="inFilePhienAm" onchange="frPhienAm.readAsText(this.files[0])"></span>
+                    <span id="frmOptions_PhienAm_addNew"
+                        title="Chỉ thêm các từ mới hoặc thay thế hoàn toàn từ điển đang có"><input type="checkbox"
+                            id="frmOptions_addNewPhienAm">Chỉ thêm từ mới</span>
+                    <span id="frmOptions_PhienAm_warning" class="warning"
+                        title="Hiện chương trình chưa có từ điển này, bạn phải tải từ máy của bạn">Cần tải từ
+                        điển</span>
+                </div>
+                <div>
+                    <span title="Bấm để tải từ điển từ máy tính của bạn"
+                        style="width:22em; display: inline-block"><label for="inFileVP">Vietphrase</label>
+                        <input type="file" id="inFileVP" onchange="frVP.readAsText(this.files[0])"></span>
+                    <span id="frmOptions_VP_addNew" for="frmOptions_addNewVP"
+                        title="Chỉ thêm các từ mới hoặc thay thế hoàn toàn từ điển đang có"><input type="checkbox"
+                            id="frmOptions_addNewVP">Chỉ thêm từ mới</span>
+                    <span id="frmOptions_VP_warning" class="warning"
+                        title="Hiện chương trình chưa có từ điển này, bạn phải tải từ máy của bạn">Cần tải từ
+                        điển</span>
+                </div>
+                <div>
+                    <span title="Bấm để tải từ điển từ máy tính của bạn"
+                        style="width:22em; display: inline-block"><label for="inFileNames">Names<label></label>
+                            <input type="file" id="inFileNames" onchange="frNames.readAsText(this.files[0])"></span>
+                    <span id="frmOptions_Names_addNew" for='frmOptions_addNewNames'
+                        title="Chỉ thêm các từ mới hoặc thay thế hoàn toàn từ điển đang có"><input type="checkbox"
+                            id="frmOptions_addNewNames">Chỉ thêm từ mới</span>
+                    <span id="frmOptions_Names_warning" class="warning"
+                        title="Hiện chương trình chưa có từ điển này, bạn phải tải từ máy của bạn">Cần tải từ
+                        điển</span>
+                </div>
+            </div>
+        </fieldset>
+        <fieldset>
+            <legend>Các từ điển để tra nghĩa</legend>
+            <div id="dictContainer">
+                <div class="tableHeader"><span class="ordCol"
+                        title="Stt để xác đinh thứ tự xuất hiện của từ điển tra nghĩa">STT</span>
+                    <span class="nameCol">Tên từ điển</span>
+                    <span class="lastCol"><span>Action</span></span>
+                </div>
+        </fieldset>
+        <div class="frmFooter"><button id="frmOptions_btnSave">Save</button> <button
+                id="frmOptions_btnCancel">Cancel</button></div>
+    </div>
+
+    <!---------   Form Update                    -->
+    <div id="frmUpdate" class="form popupForm">
+        <fieldset>
+            <legend id="frmUpdate_title">Update</legend>
+            <table>
+                <tr>
+                    <td>Trung</td>
+                    <td id="frmUpdate_txtChinese" contenteditable="true" size="40" spellcheck="false">Tinh lai di em
+                    </td>
+                </tr>
+                <tr>
+                    <td style="width: 35%;">Phien Am</td>
+                    <td id="frmUpdate_txtPhienAm"></td>
+                </tr>
+                <tr>
+                    <td id="frmUpdate_lblNameVP">Name/Vietphrase</td>
+                    <td id="frmUpdate_txtViet" contenteditable="true" spellcheck="false">Tifnh laf </td>
+                </tr>
+            </table>
+            <div id="frmUpdate_NameExtent"></div>
+        </fieldset>
+        <div class="frmFooter"><button id="frmUpdate_btnSave">Save</button> <button
+                id="frmUpdate_btnDelete">Delete</button> <button id="frmUpdate_btnCancel">Cancel</button></div>
+    </div>
+</body>
+
+<script type="text/javascript">
+    //form Options
+    function addNewRow() {
+        let id = document.getElementById('dictContainer').childElementCount + 1;
+        while (document.getElementById(`row${id}`) != undefined) id++;
+        id = id - 1;
+        let rowId = 'row' + id;
+        let newRow = document.createElement('div');
+        newRow.id = rowId;
+        newRow.innerHTML = `<span class="ordCol" id="${rowId}_ordNumber" contenteditable="true" spellcheck="false">STT</span>
+                <span class="nameCol" id="${rowId}_Name" contenteditable="true" spellcheck="false" realName="">Tên từ điển</span>
+                <span id="${rowId}_upFile"><input type="file" id="${rowId}_taiFile" class="upFile"></span>
+                </span>`;
+
+        document.getElementById('dictContainer').appendChild(newRow);
+        document.getElementById(`${rowId}_ordNumber`).innerText = id.toString();
+        document.getElementById(`${rowId}_Name`).setAttribute('realName', new Date().getTime().toString());
+        document.getElementById(`${rowId}_Name`).innerText = `Tu dien ${id}`;
+        document.getElementById(`${rowId}_taiFile`).onchange = onFileChange;
+    }
+
+
+    function onFileChange(event) {
+        let rowId = event.target.id.split('_')[0];
+        let ordNumber = parseInt(document.getElementById(`${rowId}_ordNumber`).innerText);
+        let name = document.getElementById(`${rowId}_Name`).innerText.trim();
+        let realName = document.getElementById(`${rowId}_Name`).getAttribute('realName');
+        let FR = new FileReader;
+        FR.onload = loadReadFile;
+        FR.readAsText(event.target.files[0]);
+        newDicts.push({ 'ordNumber': ordNumber, 'name': name, 'realName': realName, 'data': '', 'fileReader': FR });
+        if (document.getElementById(rowId).nextElementSibling == null) addNewRow();
+    }
+
+    function loadReadFile(event) {
+        let data = '';
+        for (i = 0; i < newDicts.length; i++)
+            if (newDicts[i].fileReader == event.target)
+                newDicts[i].data = rawToDict(event.target.result);
+    }
+
+    function loadFrmOptions() {
+        document.getElementById('mainMenu').style.display = 'none';
+        document.getElementById('frmOptions').style = 'display:block';
+
+        document.getElementById('frmOptions_theme').value = Options.theme || 'default';
+        document.getElementById('frmOptions_fontFamily').value = Options.fontFamily || 'Georgia, serif';
+        document.getElementById('frmOptions_fontSize').value = Options.fontSize || 16;
+        document.getElementById('frmOptions_lineHeight').value = Options.lineHeight || 1.5;
+        document.getElementById('frmOptions_paragraphSpacing').value = Options.paragraphSpacing || 1;
+        document.getElementById('frmOptions_bracket').checked = Options.bracket;
+        document.getElementById('frmOptions_oneMeaning').checked = Options.oneMeaning;
+        document.getElementById('frmOptions_limiter').value = Options.limiter;
+        document.getElementById('frmOptions_dichLieuTru').checked = Options.dichLieuTru;
+
+        for (let i = 0; i < extraDicts.length; i++) {
+            let rowId = 'row' + (i + 1);
+            let newRow = document.createElement('div');
+            newRow.id = rowId;
+            newRow.innerHTML = `<span class="ordCol" id="${rowId}_ordNumber" contenteditable="true" spellcheck="false">STT</span> <span class="nameCol" id="${rowId}_Name" contenteditable="true" spellcheck="false" realName="">Tên từ điển</span><span id="lastCol"><span id="${rowId}_Delete"><input type="checkbox" id="${rowId}_chkXoa">Chọn để xóa từ điển</span></span>`;
+
+            document.getElementById('dictContainer').appendChild(newRow);
+            document.getElementById(`${rowId}_ordNumber`).innerText = extraDicts[i].ordNumber;
+            document.getElementById(`${rowId}_Name`).setAttribute('realName', extraDicts[i].realName);
+            document.getElementById(`${rowId}_Name`).innerText = extraDicts[i].name;
+        }
+        addNewRow();
+
+        const vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+        const vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+        let elW = document.getElementById('frmOptions').offsetWidth;
+        let elH = document.getElementById('frmOptions').offsetHeight;
+        let top = (vh - elH) / 2;
+        let left = (vw - elW) / 2;
+        document.getElementById('frmOptions').style = 'top: ' + top + 'px; left: ' + (left) + 'px; position: absolute;';
+
+        if (JSON.stringify(dictPhienAm) == `{}`) {
+            document.getElementById('frmOptions_PhienAm_addNew').style.display = 'none';
+            document.getElementById('frmOptions_PhienAm_warning').style.display = 'revert';
+        }
+        else {
+            document.getElementById('frmOptions_PhienAm_addNew').style.display = 'revert';
+            document.getElementById('frmOptions_PhienAm_warning').style.display = 'none';
+        }
+
+        if (JSON.stringify(dictNames) == `{}`) {
+            document.getElementById('frmOptions_Names_addNew').style.display = 'none';
+            document.getElementById('frmOptions_Names_warning').style.display = 'revert';
+        }
+        else {
+            document.getElementById('frmOptions_Names_addNew').style.display = 'revert';
+            document.getElementById('frmOptions_Names_warning').style.display = 'none';
+        }
+
+        if (JSON.stringify(dictVP) == `{}`) {
+            document.getElementById('frmOptions_VP_addNew').style.display = 'none';
+            document.getElementById('frmOptions_VP_warning').style.display = 'revert';
+        }
+        else {
+            document.getElementById('frmOptions_VP_addNew').style.display = 'revert';
+            document.getElementById('frmOptions_VP_warning').style.display = 'none';
+        }
+    }
+
+    function frmOptions_btnSaveClick() {
+        Options.theme = document.getElementById('frmOptions_theme').value;
+        Options.fontFamily = document.getElementById('frmOptions_fontFamily').value;
+        Options.fontSize = parseInt(document.getElementById('frmOptions_fontSize').value);
+        Options.lineHeight = parseFloat(document.getElementById('frmOptions_lineHeight').value);
+        Options.paragraphSpacing = parseFloat(document.getElementById('frmOptions_paragraphSpacing').value);
+        Options.bracket = document.getElementById('frmOptions_bracket').checked;
+        Options.oneMeaning = document.getElementById('frmOptions_oneMeaning').checked;
+        Options.limiter = document.getElementById('frmOptions_limiter').value;
+        Options.dichLieuTru = document.getElementById('frmOptions_dichLieuTru').checked;
+        localStorage.setItem('Options', JSON.stringify(Options));
+        applyTheme();
+
+        let tmpDict = {};
+        if (rawNames) { //rawNames loaded from FileReader.onchange()
+            if (frmOptions_addNewNames.checked) {
+                tmpDict = rawToDict(rawNames);
+                for (let i = 0; i < tmpDict.Han.length; i++) {
+                    if (dictNames.Han.indexOf(tmpDict.Han[i]) > -1) continue; //da co, chay cai ke tiep
+                    dictNames.Han.push(tmpDict.Han[i]);
+                    dictNames.HanViet[tmpDict.Han[i]] = tmpDict.HanViet[tmpDict.Han[i]];
+                }
+            } else dictNames = rawToDict(rawNames);
+
+            saveDictNames();
+            tmpNames = {};
+        }
+
+        if (rawVP) {
+            if (frmOptions_addNewVP.checked) {
+                tmpDict = rawToDict(rawVP);
+                for (let i = 0; i < tmpDict.Han.length; i++) {
+                    if (dictVP.Han.indexOf(tmpDict.Han[i]) > -1) continue; //da co, chay cai ke tiep
+                    dictVP.Han.push(tmpDict.Han[i]);
+                    dictVP.HanViet[tmpDict.Han[i]] = tmpDict.HanViet[tmpDict.Han[i]];
+                }
+            } else dictVP = rawToDict(rawVP);
+
+            saveDictVP();
+            tmpVP = {};
+        }
+
+        if (rawPhienAm) {
+            if (frmOptions_addNewVP.checked) {
+                tmpDict = rawToDict(rawVP);
+                for (let i = 0; i < tmpDict.Han.length; i++) {
+                    if (dictVP.Han.indexOf(tmpDict.Han[i]) > -1) continue; //da co, chay cai ke tiep
+                    dictVP.Han.push(tmpDict.Han[i]);
+                    dictVP.HanViet[tmpDict.Han[i]] = tmpDict.HanViet[tmpDict.Han[i]];
+                }
+            } else dictPhienAm = rawToDict(rawPhienAm);
+            localStorage.setItem('dictPhienAm', JSON.stringify(dictPhienAm));
+        }
+
+        let ordNumber, name, realName;
+        for (let i = 1; i < document.getElementById('dictContainer').childElementCount;) { //khong tang i vi xoa xong dung nguyen.
+            rowId = document.getElementById('dictContainer').children[1].id; //children[0] is header
+            realName = document.getElementById(`${rowId}_Name`).getAttribute('realName');
+
+            if (document.getElementById(`${rowId}_chkXoa`) != null)
+                if (document.getElementById(`${rowId}_chkXoa`).checked)
+                    for (let j = 0; j < extraDicts.length; j++) {
+                        if (extraDicts[j].realName == realName) {
+                            extraDicts.splice(j, 1);
+                            break;
+                        }
+                    }
+                else    //co san, co the doi ten, doi so thhu tu
+                    for (let j = 0; j < extraDicts.length; j++)
+                        if (extraDicts[j].realName == realName) {
+                            extraDicts[j].name = document.getElementById(`${rowId}_Name`).innerText.trim();
+                            extraDicts[j].ordNumber = parseInt(document.getElementById(`${rowId}_ordNumber`).innerText);
+                            break;
+                        }
+
+            if (document.getElementById(`${rowId}_taiFile`) != null && document.getElementById(`${rowId}_taiFile`).files.length == 1) {
+                ordNumber = parseInt(document.getElementById(`${rowId}_ordNumber`).innerText);
+                name = document.getElementById(`${rowId}_Name`).innerText.trim();
+
+                for (let j = 0; j < newDicts.length; j++) {
+                    if (newDicts[j].realName == realName) {
+                        extraDicts.push({ 'ordNumber': ordNumber, 'name': name, 'realName': realName, 'data': newDicts[j].data });
+                        newDicts.splice(j, 1);
+                    }
+                }
+                document.getElementById(`${rowId}_taiFile`).value = '';
+            }
+            document.getElementById(`${rowId}`).remove();
+        }
+        newDicts = [];
+        extraDicts.sort((a, b) => a.ordNumber - b.ordNumber);
+        saveExtraDicts();
+
+        document.getElementById('frmOptions').style.display = 'none';
+        document.getElementById('inFilePhienAm').value = '';
+        document.getElementById('inFileNames').value = '';
+        document.getElementById('inFileVP').value = '';
+    }
+
+    function frmOptions_btnCancelClick() {
+        document.getElementById('frmOptions').style.display = 'none';
+        document.getElementById('inFilePhienAm').value = '';
+        document.getElementById('inFileNames').value = '';
+        document.getElementById('inFileVP').value = '';
+
+        for (let i = 1; i < document.getElementById('dictContainer').childElementCount;) {
+            rowId = document.getElementById('dictContainer').children[i].id;
+            if (document.getElementById(`${rowId}_taiFile`) != undefined)
+                document.getElementById(`${rowId}_taiFile`).value = '';
+            document.getElementById(`${rowId}`).remove();
+        }
+    }
+
+    // Form Update         //
+    function loadFrmUpdateDict(dict = 'Vietphrase') {
+        document.getElementById('boxVp_contextMenu').style.display = 'none';
+        let txtViet;
+        switch (dict.toLowerCase()) {
+            case 'vietphrase':
+                txtViet = dictVP.HanViet[selectedChineseText];
+                break;
+            case 'name':
+                txtViet = dictNames.HanViet[selectedChineseText];
+                break;
+            default: return;
+        }
+
+        document.getElementById('frmUpdate').style = 'display:block';  //must displayed to get element offsetWidth/Height
+        const vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+        const vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+        let elW = document.getElementById('frmUpdate').offsetWidth;
+        let elH = document.getElementById('frmUpdate').offsetHeight;
+
+        let top = (vh - elH) / 2;
+        let left = (vw - elW) / 2;
+        document.getElementById('frmUpdate').style = 'top: ' + top + 'px; left: ' + (left) + 'px; position: absolute;';
+
+        document.getElementById('frmUpdate_title').innerText = 'Update ' + dict;
+        document.getElementById('frmUpdate_lblNameVP').innerText = dict;
+
+        document.getElementById('frmUpdate_txtChinese').innerText = selectedChineseText;
+        document.getElementById('frmUpdate_txtPhienAm').innerText = translatePhienAmSimple(selectedChineseText);
+        if (dict.toLowerCase() == 'name')
+            document.getElementById('frmUpdate_txtPhienAm').innerText = toUpperCaseFirstLetterEachWord(document.getElementById('frmUpdate_txtPhienAm').innerText);
+
+        document.getElementById('frmUpdate_txtViet').focus();
+        if (txtViet == undefined) document.getElementById('frmUpdate_txtViet').innerText = document.getElementById('frmUpdate_txtPhienAm').innerText;
+        else document.getElementById('frmUpdate_txtViet').innerText = txtViet;
+        selectedChineseText = '';
+    }
+
+    function frmUpdate_btnSaveClick() {
+        let txtChinese = document.getElementById('frmUpdate_txtChinese').innerText.trim();
+        let txtViet = document.getElementById('frmUpdate_txtViet').innerText.trim();
+        let dictName = document.getElementById('frmUpdate_lblNameVP').innerText;
+
+        if (document.getElementById('frmUpdate_title').innerText.trim() == 'Update') return;
+        // Allow empty txtViet - don't auto-delete when empty
+        // if (txtViet == '') { frmUpdate_btnDeleteClick(); return }
+        if (dictName.toLowerCase() == 'name')
+            if (dictNames.HanViet[txtChinese] != undefined) dictNames.HanViet[txtChinese] = txtViet;
+            else {
+                dictNames.Han.push(txtChinese);
+                dictNames.HanViet[txtChinese] = txtViet;
+                tmpNames[txtChinese] = { transText: txtViet, action: 'Update' };
+                localStorage.setItem('tmpNames', JSON.stringify(tmpNames));
+                dictNames.Han.sort((b, a) => a.length - b.length || a.localeCompare(b));
+            }
+
+        else  //dictName== VP
+            if (dictVP.HanViet[txtChinese] != undefined) dictVP.HanViet[txtChinese] = txtViet;
+            else {
+                dictVP.Han.push(txtChinese);
+                dictVP.HanViet[txtChinese] = txtViet;
+                tmpVP[txtChinese] = { transText: txtViet, action: 'Update' };
+                localStorage.setItem('tmpVP', JSON.stringify(tmpVP));
+                dictVP.Han.sort((b, a) => a.length - b.length || a.localeCompare(b));
+            }
+
+        if (tmpVP.length > 100) {
+            saveDictVP();
+            tmpVP = {};
+        }
+        if (tmpNames.length > 100) {
+            saveDictNames();
+            tmpNames = {};
+        }
+        document.getElementById('frmUpdate').style.display = 'none';
+        document.getElementById('frmUpdate_title').innerText = 'Update';
+        selectedChineseText = '';
+    }
+
+    function frmUpdate_btnDeleteClick() {
+        if (document.getElementById('frmUpdate_title').innerText.trim() == 'Update') {
+            document.getElementById('frmUpdate').style.display = 'none';
+            return;
+        }
+
+        let txtChinese = document.getElementById('frmUpdate_txtChinese').innerText.trim();
+        let dictName = document.getElementById('frmUpdate_lblNameVP').innerText;
+
+        if (dictName == 'Name') {
+            delete dictNames.HanViet[txtChinese];
+            dictNames.Han.splice(dictNames.Han.indexOf(txtChinese), 1);
+            tmpNames[txtChinese] = { transText: '', action: 'Delete' };
+            localStorage.setItem('tmpNames', JSON.stringify(tmpNames));
+        }
+        if (dictName == 'Vietphrase') {
+            delete dictVP.HanViet[txtChinese];  //??? khong chay
+            dictVP.Han.splice(dictVP.Han.indexOf(txtChinese), 1);
+            tmpVP[txtChinese] = { transText: '', action: 'Delete' };
+            localStorage.setItem('tmpVP', JSON.stringify(tmpVP));
+        }
+        document.getElementById('frmUpdate').style.display = 'none';
+        document.getElementById('frmUpdate_title').innerText = 'Update';
+        selectedChineseText = '';
+    }
+
+
+    function frmUpdate_btnCancelClick() {
+        document.getElementById('frmUpdate').style.display = 'none';
+        document.getElementById('frmUpdate_title').innerText = 'Update';
+        selectedChineseText = '';
+    }
+    /// Het form Update ///
+
+    function hideAllMenusAndForms() {
+        document.getElementById(`frmOptions`).style.display = `none`;
+        document.getElementById(`frmUpdate`).style.display = `none`;
+        document.getElementById(`mainMenu`).style.display = `none`;
+        document.getElementById(`boxVp_contextMenu`).style.display = `none`;
+    }
+
+    function loadMainMenu(event) {
+        //event.preventDefault();
+        document.getElementById('boxVp_contextMenu').style.display = 'none';
+        const vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+        const vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+        elW = document.getElementById('mainMenu').offsetWidth;
+        elH = document.getElementById('mainMenu').offsetHeight;
+
+        let x = event.clientX;
+        let y = event.clientY;
+        if (x + elW >= vw - 30) x = vw - 30 - elW;
+        if (y + elH >= vh - 30) y = vh - 30 - elH;
+        document.getElementById('mainMenu').style = 'display: block; top: ' + (y + 8) + 'px; left: ' + (x + 5) + 'px;';
+    }
+
+    function loadBoxVp_contextMenu(event) {
+        event.preventDefault();
+        document.getElementById('mainMenu').style.display = 'none';
+
+        selectedChineseText = getSelectedText().trim();
+        //if (selectedChineseText == '' || selectedChineseText == document.getSelection().toString().trim()) return;
+        if (selectedChineseText == '' && !isChineseText(document.getSelection().toString().trim())) return;
+        console.log(selectedChineseText);
+        console.log(document.getSelection().toString().trim());
+        if (selectedChineseText == '') selectedChineseText =document.getSelection().toString().trim();
+        document.getElementById('boxVp_contextMenu').style = 'display: inline-flex';
+        const vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+        const vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+        elW = document.getElementById('boxVp_contextMenu').offsetWidth;
+        elH = document.getElementById('boxVp_contextMenu').offsetHeight;
+
+        let x = event.clientX;
+        let y = event.clientY;
+        if (x + elW >= vw - 30) x = vw - 30 - elW;
+        if (y + elH >= vh - 30) y = vh - 30 - elH;
+
+        document.getElementById('boxVp_contextMenu').style = 'display: inline-flex; top: ' + (y + 8) + 'px; left: ' + (x + 5) + 'px;';
+        return false;
+    }
+
+    function getSelectedText() {
+        let selection = document.getSelection();
+        let { anchorNode, focusNode } = selection;
+        if (anchorNode == undefined || focusNode == undefined) return '';
+        let a = parseInt(anchorNode.parentElement.getAttribute('pos'));
+        let b = parseInt(focusNode.parentElement.getAttribute('pos'));
+
+        if (a == undefined || b == undefined || a == NaN || b == NaN)
+            return document.getSelection().toString();
+
+        if (a > b) [a, b] = [b, a];
+
+        let result = '';
+        let node = anchorNode.parentElement;
+        let pos = 0;
+        for (let i = a; i <= b; i++) {
+            pos = node.getAttribute('pos');
+            if (pos > i) i = pos;
+            if (pos > b) return result;
+
+            result += node.getAttribute('orgText');
+            node = node.nextSibling;
+        }
+        return result;
+    }
+
+    function rawToDict(raw) {
+        let lines = String(raw).trim().split('\n');
+        let resultDict = { Han: [], HanViet: {} };
+        for (let i = 0; i < lines.length - 1; i++) {
+            HanViet = lines[i].split('=');
+            if (HanViet.length < 2) continue;  //dinh dang sai hoac chua doc len het, co the thu sua bang continue
+            HanViet[0] = HanViet[0].trim();
+            HanViet[1] = HanViet[1].trim();
+            if (HanViet[0]=='') continue;
+            //resultDict.Han.push(HanViet[0]);//dung o duoi cho le hon
+            resultDict.HanViet[HanViet[0]] = HanViet[1];
+        }
+        resultDict.Han=[...new Set(Object.keys(resultDict.HanViet))];
+        resultDict.Han.sort((b, a) => a.length - b.length || a.localeCompare(b));
+        return resultDict;
+    }
+
+    function dictToRaw(dict) {
+        let result = '';
+        for (let i = 0; i < dict.Han.length; i++) result += dict.Han[i] + '=' + dict.HanViet[dict.Han[i]] + '\n';
+        return result;
+    }
+
+    function SaveFile(content = '', filename = '',withdate=false) {
+        const filetype = { type: "text/plain;charset=utf-8" };
+        dateStr= new Date().toJSON().slice(0,10).split`-`.join``;
+        if (filename.trim() == '') filename = 'fileCMNName';
+        if (filename.split('.').length <2 || filename.split('.').slice(-1) != 'txt') filename=(withdate)?filename+dateStr+'.txt':filename+'.txt';
+        else filename = withdate?filename.slice(0,-4)+ dateStr+'.txt':filename;
+
+        let a = document.createElement('a');
+        a.href = window.URL.createObjectURL(new Blob([content], filetype));
+        a.download = filename;
+        a.click();
+        window.URL.revokeObjectURL(a);
+    }
+
+    function translatePhienAm(text) {
+        let result = [], tmpArr = {};
+        text = text.trim();
+
+        for (let i = 0; i < text.length; i++) {
+            char = text.charAt(i);
+            if (char == '\u0528') continue;
+            while (text.indexOf(char) >= 0) {
+                tmpArr.pos = text.indexOf(char);
+                tmpArr.orgText = char;
+                tmpArr.transText = dictPhienAm.HanViet[char];
+                tmpArr.dict = 'PhienAm';
+                if (tmpArr.transText == undefined) {
+                    tmpArr.transText = tmpArr.orgText; // truog hop cua . , ? ....
+                    tmpArr.dict = 'FA';
+                }
+
+                result.push(tmpArr);
+                text = text.replace(char, '\u0528');
+                tmpArr = {};
+            }
+        }
+
+        return result.sort((a, b) => (a.pos - b.pos));
+    }
+
+    function translateSimple(text) {
+        text=text.trim();
+        let result='';
+        maxlength=dictVP.Han[0].length<text.length? dictVP.Han[0].length:text.length;
+        for (let i=0; i<text.length; i++)
+            for(let j=maxlength; j>0; j--) {
+                if (i+j >text.length) continue;
+                sub=text.slice(i,i+j);
+                if (dictNames.HanViet[sub]!=undefined) {
+                    result+=dictNames.HanViet[sub]+' ';
+                    i=i+j-1;
+                    break; }
+                if (dictVP.HanViet[sub]!=undefined) {
+                    result+=dictVP.HanViet[sub]+' ';
+                    i=i+j-1;
+                    break; }
+                if (j==1)
+                    if (dictPhienAm.HanViet[sub]!=undefined) result+=dictPhienAm.HanViet[sub]+' ';
+                    else result+=sub;
+                console.log(sub);
+            }
+        return result;    
+    }
+
+    function translatePhienAmSimple(text) {
+        let result = '';
+        text = text.trim();
+        for (let i = 0; i < text.length; i++) {
+            PhienAm = dictPhienAm.HanViet[text.charAt(i)];
+            if (PhienAm != undefined) result += PhienAm + ' ';
+            else result += text.charAt(i);
+        }
+        return result.trim();  //remove ' ' at the end
+    }
+
+    function translate1(text) {  //1 va 2 nhu nhau, length first. Can lam 2 cai tu trai quap phai
+        let result = [], tmpArr = {};
+        text = text.trim();
+        for (let i = 0; i < dictNames.Han.length; i++) {
+            Han = dictNames.Han[i];
+            while (text.indexOf(Han) >= 0) {
+                tmpArr.pos = text.indexOf(Han);
+                tmpArr.orgText = Han;
+                tmpArr.transText = dictNames.HanViet[Han];
+                tmpArr.dict = 'Names';
+                result.push(tmpArr);
+                text = text.replace(Han, '\u0528'.repeat(Han.length));
+                tmpArr = {};
+            }
+        }
+
+        //Vietphrase; 
+        dictVP.Han.sort((a, b) => (b.length - a.length));
+        for (let i = 0; i < dictVP.Han.length; i++) {
+            Han = dictVP.Han[i];
+            while (text.indexOf(Han) >= 0) {
+                tmpArr.pos = text.indexOf(Han);
+                tmpArr.orgText = Han;
+                tmpArr.transText = dictVP.HanViet[Han];
+                tmpArr.dict = 'VP';
+                result.push(tmpArr);
+                text = text.replace(Han, '\u0528'.repeat(Han.length));
+                tmpArr = {};
+            }
+        }
+
+        //PhienAm
+        for (let i = 0; i < text.length; i++) {
+            char = text.charAt(i);
+            if (char == '\u0528') continue;
+            while (text.indexOf(char) >= 0) {
+                tmpArr.pos = text.indexOf(char);
+                tmpArr.orgText = char;
+                tmpArr.transText = dictPhienAm.HanViet[char];
+                tmpArr.dict = 'PhienAm';
+                if (tmpArr.transText == undefined) {
+                    tmpArr.transText = tmpArr.orgText; // truog hop cua . , ? ....
+                    tmpArr.dict = 'FA';
+                }
+
+                result.push(tmpArr);
+                text = text.replace(char, '\u0528');
+                tmpArr = {};
+            }
+        }
+
+        return result.sort((a, b) => (a.pos - b.pos));
+    }
+
+    function translate2(txtChinese) { //length first
+        result = [];
+        tmpArr = {};
+        for (let i = 0; i < dictNames.Han.length; i++) {
+            pos = txtChinese.indexOf(dictNames.Han[i]);
+            while (pos > -1) {
+                tmpArr.pos = pos;
+                tmpArr.orgText = dictNames.Han[i];
+                tmpArr.transText = dictNames.HanViet[dictNames.Han[i]];
+                tmpArr.dict = 'Names';
+                result.push(tmpArr);
+                tmpArr = {};
+                txtChinese = txtChinese.replace(dictNames.Han[i], '\u0528'.repeat(dictNames.Han[i].length));
+                pos = txtChinese.indexOf(dictNames.Han[i], pos+1);
+            }
+        }
+
+
+        for (let i = 0; i < dictVP.Han.length; i++) {
+            pos = txtChinese.indexOf(dictVP.Han[i]);
+            while (pos > -1) {
+                tmpArr.pos = pos;
+                tmpArr.orgText = dictVP.Han[i];
+                tmpArr.transText = dictVP.HanViet[dictVP.Han[i]];
+                tmpArr.dict = 'VP';
+                result.push(tmpArr);
+                tmpArr = {};
+                txtChinese = txtChinese.replace(dictVP.Han[i], '\u0528'.repeat(dictVP.Han[i].length));
+                pos = txtChinese.indexOf(dictVP.Han[i], pos+1);
+            }
+        }
+
+        for (let i = 0; i < dictPhienAm.Han.length; i++) {
+            pos = txtChinese.indexOf(dictPhienAm.Han[i]);
+            while (pos > -1) {
+                tmpArr.pos = pos;
+                tmpArr.orgText = dictPhienAm.Han[i];
+                tmpArr.transText = dictPhienAm.HanViet[dictPhienAm.Han[i]];
+                tmpArr.dict = 'PhienAm';
+                result.push(tmpArr);
+                tmpArr = {};
+                txtChinese = txtChinese.replace(dictPhienAm.Han[i], '\u0528'.repeat(dictPhienAm.Han[i].length));
+                pos = txtChinese.indexOf(dictPhienAm.Han[i], pos);
+            }
+        }
+
+        for (let i = 0; i < txtChinese.length; i++) {
+            if (txtChinese.charAt(i) != '\u0528') {
+                tmpArr.pos = i;
+                tmpArr.orgText = txtChinese.charAt(i);
+                tmpArr.transText = tmpArr.orgText;
+                result.push(tmpArr);
+                tmpArr = {}
+            }
+        }
+        return result.sort((a, b) => (a.pos - b.pos));
+    }
+
+    function translate3(text) {
+        //text=text.trim();
+        let result=new Array();
+        let tmpArr;
+        maxlength=dictVP.Han[0].length<text.length? dictVP.Han[0].length:text.length;
+
+        for (let i=0; i<text.length; i++) {
+            tmpArr={};
+            tmpArr.pos=i;
+            for(let j=maxlength; j>0; j--) {       
+                if (i+j >text.length) continue;
+                sub=text.slice(i,i+j);
+                if (dictNames.HanViet[sub]!=undefined) {
+                    tmpArr.orgText=sub;
+                    tmpArr.transText=dictNames.HanViet[sub];
+                    tmpArr.dict='Names';
+                    result.push(tmpArr);
+                    i=i+j-1;
+                    break; }
+                if (dictVP.HanViet[sub]!=undefined) {
+                    tmpArr.orgText=sub;
+                    tmpArr.transText=dictVP.HanViet[sub];
+                    tmpArr.dict='VP';
+                    result.push(tmpArr);
+                    i=i+j-1;
+                    break; }
+                if (j==1) {
+                    tmpArr.orgText=sub;
+                    if (dictPhienAm.HanViet[sub]!=undefined) {
+                        tmpArr.transText=dictPhienAm.HanViet[sub];
+                        tmpArr.dict='PhienAm'; }
+                    else {  tmpArr.transText=sub;
+                           tmpArr.dict='FA'; }
+                    result.push(tmpArr);       
+                }
+            }
+        }    
+        return result;    
+     }
+
+    function translate4(txtChinese) { }
+
+    function toUpperCaseFirstLetterEachWord(text) {
+        let tmpArr = text.split(' ');
+        for (i = 0; i < tmpArr.length; i++) tmpArr[i] = tmpArr[i].charAt(0).toUpperCase() + tmpArr[i].slice(1);
+        return tmpArr.join(' ');
+    }
+
+    function toUpperCaseFirstLetter(text) { return text.charAt(0).toUpperCase() + text.slice(1); }
+
+    function VpToHTML(transArr) {  //lam dep va sua theo cac Options
+        let result = '<p>';
+        let cap = true;
+        for (let i = 0; i < transArr.length; i++) {
+            if (transArr[i].orgText == '。' || transArr[i].orgText == '！' || transArr[i].orgText == '？' || 
+                transArr[i].orgText == '.' || transArr[i].orgText == '!' || transArr[i].orgText == '?' || 
+                transArr[i].orgText == '\n') cap = true;
+            if (transArr[i].orgText == transArr[i].transText) continue;
+            if (cap) {
+                transArr[i].transText = toUpperCaseFirstLetter(transArr[i].transText);
+                cap = false;
+            }
+        }
+
+        for (let i = 0; i < transArr.length; i++) {
+            if (transArr[i].orgText == '\n') { result += '</p><p>'; continue; }
+            
+            // Skip rendering if it's 的/了/著 and dichLieuTru option is enabled
+            if (Options.dichLieuTru && (transArr[i].orgText == '的' || transArr[i].orgText == '了' || transArr[i].orgText == '著')) {
+                continue;
+            }
+            
+            if (transArr[i].orgText == transArr[i].transText)
+                result += '<span id="VP_' + (transArr[i].pos) + '" pos="' + (transArr[i].pos) + '" orgText="' + transArr[i].orgText + '">' + transArr[i].transText + '</span>';
+            else {
+                if (transArr[i].dict == 'VP') {
+                    if (Options.oneMeaning) {
+                        // Create regex from limiter string to split by any character in it
+                        // Example: limiter = "/|" creates regex [/|] to split by / or |
+                        const delimiterPattern = new RegExp('[' + Options.limiter.replace(/[\\\]\^-]/g, '\\$&') + ']');
+                        transArr[i].transText = transArr[i].transText.split(delimiterPattern)[0];
+                    }
+                    if (Options.bracket) transArr[i].transText = '[' + transArr[i].transText + ']';
+                }
+                result += '<span id="VP_' + (transArr[i].pos) + '" pos="' + (transArr[i].pos) + '" orgText="' + transArr[i].orgText + '"> ' + transArr[i].transText + '</span>';
+            }
+        }
+        return result;
+    }
+
+    function PhienAmToHTML(transArr) {  //lam dep va sua theo cac Options
+        let result = '<p>';
+        let cap = true;
+        for (let i = 0; i < transArr.length; i++) {
+            if (transArr[i].orgText == '。' || transArr[i].orgText == '！' || transArr[i].orgText == '？' || transArr[i].orgText == '\n') cap = true;
+            if (transArr[i].orgText == transArr[i].transText) continue;
+            if (cap) {
+                transArr[i].transText = toUpperCaseFirstLetter(transArr[i].transText);
+                cap = false;
+            }
+        }
+
+        for (let i = 0; i < transArr.length; i++) {
+            if (transArr[i].orgText == '\n') { result += '</p><p>'; continue; }
+            if (transArr[i].orgText == transArr[i].transText)
+                result += '<span id="PhienAm_' + (transArr[i].pos) + '" pos="' + (transArr[i].pos) + '" orgText="' + transArr[i].orgText + '" transText="' + transArr[i].transText + '">' + transArr[i].transText + '</span>';
+            else if (learnChineseChars.indexOf(transArr[i].orgText) > -1)
+                result += '<span id="PhienAm_' + (transArr[i].pos) + '" pos="' + (transArr[i].pos) + '" orgText="' + transArr[i].orgText + '" transText="' + transArr[i].transText + '">' + transArr[i].orgText + '</span>';
+            else result += '<span id="PhienAm_' + (transArr[i].pos) + '" pos="' + (transArr[i].pos) + '" orgText="' + transArr[i].orgText + '" transText="' + transArr[i].transText + '"> ' + transArr[i].transText + '</span>';
+
+        }
+        return result;
+    }
+
+    function boxVpClick(event) {
+        let t = event.target;
+        if (t.tagName != 'SPAN') {
+            let el = document.getElementById(VpHighlight);
+            if (el) el.style.color = '';
+            VpHighlight = '';
+            return;
+        }
+
+        if (VpHighlight != '') {
+            let el = document.getElementById(VpHighlight);
+            if (el) el.style.color = '';
+        }
+        VpHighlight = t.id
+        let currentEl = document.getElementById(VpHighlight);
+        if (currentEl) currentEl.style.color = 'red';
+
+        let tt=event.target;
+        const leftLength=3;
+        const rightLength=5;
+        let thisText=tt.getAttribute('orgtext');
+        let leftText=''; 
+        while (leftText.length < leftLength && tt.getAttribute('orgtext') != '') {
+            if (tt.previousElementSibling == null) break;
+            if (marks.indexOf(tt.previousElementSibling.getAttribute('orgtext')) !==-1) break;
+            tt = tt.previousElementSibling;
+            leftText = tt.getAttribute('orgtext')+leftText;
+        }
+
+        tt=event.target;
+        let rightText='';
+        while (rightText.length < rightLength && tt.getAttribute('orgtext') != '') {
+            if (tt.nextElementSibling == null) break;
+            if (marks.indexOf(tt.nextElementSibling.getAttribute('orgtext')) !==-1) break;
+            tt = tt.nextElementSibling;
+            rightText += tt.getAttribute('orgtext');
+        }
+
+        let txtHTML=`<p>${leftText}<span class="highlight">${thisText}</span>${rightText}</p>`;
+        txtHTML+='<p>'+translatePhienAmSimple(leftText)+' <span class="highlight">'+translatePhienAmSimple(thisText)+'</span> '+translatePhienAmSimple(rightText)+'</p>';
+        txtHTML+='<div style="border-top: solid 1px gray;"></div'; 
+
+        let result = '';
+        const maxlength = dictVP.Han[0].length;
+
+        while (result.length < maxlength && t.getAttribute('orgtext') != '') {
+            result += t.getAttribute('orgtext');
+            if (t.nextElementSibling == null) break;
+            t = t.nextElementSibling;
+        }
+
+        for (let i = result.length; i > 0; i--) {
+            if (dictVP.HanViet[result.substring(0, i)] != undefined)
+                txtHTML += '<p>' + result.substring(0, i) + ' = ' + dictVP.HanViet[result.substring(0, i)] + '</p>';
+
+            for (let j = 0; j < extraDicts.length; j++) {
+                if (extraDicts[j].data.HanViet[result.substring(0, i)] != undefined)
+                    txtHTML += '<p>' + result.substring(0, i) + ' = ' + extraDicts[j].data.HanViet[result.substring(0, i)] + '</p>';
+            }
+
+        }
+        txtHTML = txtHTML.replaceAll('\\n', '<br>');
+        txtHTML = txtHTML.replaceAll('\\t', '&emsp;');
+        document.getElementById('boxTuDien').innerHTML = txtHTML;
+    }
+
+    function boxPhienAmClick(event) {
+        let t = event.target;
+        if (t.tagName != 'SPAN') {
+            let el = document.getElementById(PhienAmHighlight);
+            if (el) el.style.color = '';
+            PhienAmHighlight = '';
+            return;
+        }
+
+        if (PhienAmHighlight != '') {
+            let el = document.getElementById(PhienAmHighlight);
+            if (el) el.style.color = '';
+        }
+        PhienAmHighlight = t.id
+        let currentEl = document.getElementById(PhienAmHighlight);
+        if (currentEl) currentEl.style.color = 'red';
+        let result = '';
+        const maxlength = dictVP.Han[0].length;
+
+        while (result.length < maxlength && t.getAttribute('orgtext') != '') {
+            result += t.getAttribute('orgtext'); //khong dung truc tiep t.orgtext duoc
+            if (t.nextElementSibling == null) break;
+            t = t.nextElementSibling;
+        }
+        //return result;
+        let txtHTML = '';
+        for (let i = result.length; i > 0; i--) {
+            if (dictVP.HanViet[result.substring(0, i)] != undefined)
+                txtHTML += '<p>' + result.substring(0, i) + ' = ' + dictVP.HanViet[result.substring(0, i)] + '</p>';
+
+            for (let j = 0; j < extraDicts.length; j++) {
+                if (extraDicts[j].data.HanViet[result.substring(0, i)] != undefined)
+                    txtHTML += '<p>' + result.substring(0, i) + ' = ' + extraDicts[j].data.HanViet[result.substring(0, i)] + '</p>';
+            }
+
+        }
+        txtHTML = txtHTML.replaceAll('\\n', '<br>');
+        txtHTML = txtHTML.replaceAll('\\t', '&emsp;');
+        //them tra cua cac Extra dict nua la xong.
+        document.getElementById('boxTuDien').innerHTML = txtHTML;
+    }
+
+    function boxPhienAmDblClick(event) {
+        let t = event.target;
+        if (t.tagName != 'SPAN') return;
+        let char = t.innerText.trim()
+        let orgText = t.getAttribute('orgtext');
+        let transText = t.getAttribute('transtext');
+        let tArr = [];
+        if (orgText == transText) return;
+
+        if (transText == char) {
+            learnChineseChars += orgText;
+            tArr = document.getElementById('boxPhienAm').querySelectorAll('span');
+            for (let i = 0; i < tArr.length; i++) {
+                if (tArr[i].getAttribute('orgtext') == orgText) tArr[i].innerText = orgText;
+            }
+        }
+
+        if (orgText == char) {
+            learnChineseChars = learnChineseChars.replace(orgText, ''); //xoa
+            tArr = document.getElementById('boxPhienAm').querySelectorAll('span');
+            for (let i = 0; i < tArr.length; i++) {
+                if (tArr[i].getAttribute('orgtext') == orgText) tArr[i].innerText = ' ' + transText;
+            }
+        }
+        localStorage.setItem('learnChineseChars', learnChineseChars);
+    }
+
+    /*     IndexedDb sextion     */
+
+    const indexedDB = window.indexedDB || window.mozIndexedDB || window.webkitIndexedDB || window.msIndexedDB || window.shimIndexedDB;
+    var dbase;
+    function firstRun() { //if Databas is not initialized, do it
+        let request = indexedDB.open("QTlikedWeb", 1);
+        request.onupgradeneeded = () => {
+            dbase = request.result;
+            if (!dbase.objectStoreNames.contains("essentialDicts"))
+                dbase.createObjectStore("essentialDicts", { keyPath: 'name' });
+            if (!dbase.objectStoreNames.contains("extraDicts"))
+                dbase.createObjectStore("extraDicts", { keyPath: 'realName' });
+            dbase.close();
+        }
+
+        request.onsuccess = () => { console.log('connect database successed'); }
+        request.onerror = function (e) { console.log('Loi', e.target.error); }
+    }
+
+    function loadEssentialDicts() { //second run
+        const request = indexedDB.open("QTlikedWeb", 1);
+        request.onsuccess = () => {
+            dbase = request.result;
+            if (dbase.objectStoreNames.contains("essentialDicts")) {
+                const transaction = dbase.transaction('essentialDicts');
+                transaction.objectStore('essentialDicts').getAll().onsuccess = function (e) {
+                    // Data loaded
+                }
+                transaction.oncomplete = () => { dbase.close(); }
+            }
+        }
+    }
+
+    function loadExtraDicts() { //second run
+        const request = indexedDB.open("QTlikedWeb", 1);
+        request.onsuccess = () => {
+            dbase = request.result;
+            if (dbase.objectStoreNames.contains("extraDicts")) {
+                const transaction = dbase.transaction('extraDicts');
+                transaction.objectStore('extraDicts').getAll().onsuccess = function (e) {
+                    for (let i = 0; i < e.target.result.length; i++)
+                        extraDicts.push(JSON.parse(e.target.result[i].data));
+                }
+                transaction.oncomplete = () => { dbase.close(); }
+            }
+        }
+    }
+
+    function loadDictVP() { //second run
+        const request = indexedDB.open("QTlikedWeb", 1);
+        request.onsuccess = () => {
+            dbase = request.result;
+            if (dbase.objectStoreNames.contains("essentialDicts")) {
+                const transaction = dbase.transaction('essentialDicts');
+                transaction.objectStore('essentialDicts').get('Vietphrase').onsuccess = function (e) {
+                    if (e.target.result == undefined) return;  //them de khong loi duoi
+                    dictVP = JSON.parse(e.target.result.data);
+                    if (JSON.stringify(tmpVP) != '{}') {
+                        if (JSON.stringify(dictVP) == '{}') dictVP = { Han: [], HanViet: {} };
+                        let orgText = Object.keys(tmpVP);
+                        for (let i = 0; i < orgText.length; i++)
+                            if (tmpVP[orgText[i]].action == 'Update') {
+                                if (dictVP.Han.indexOf(orgText[i]) < 0) dictVP.Han.push(orgText[i]);
+                                dictVP.HanViet[orgText[i]] = tmpVP[orgText[i]].transText;
+                            }
+                            else if (dictVP.HanViet[orgText[i]] != undefined) {
+                                delete dictVP.HanViet[orgText[i]];
+                                dictVP.Han.splice(dictVP.Han.indexOf(orgText[i]), 1);
+                            }
+                        dictVP.Han.sort((b, a) => a.length - b.length || a.localeCompare(b));
+                    }
+                    dictReady.Vietphrase = true;
+                }
+                transaction.oncomplete = () => { dbase.close(); }
+            }
+        }
+    }
+
+    function loadDictNames() { //second run
+        const request = indexedDB.open("QTlikedWeb", 1);
+        request.onsuccess = () => {
+            dbase = request.result;
+            if (dbase.objectStoreNames.contains("essentialDicts")) {
+                const transaction = dbase.transaction('essentialDicts');
+                transaction.objectStore('essentialDicts').get('Names').onsuccess = function (e) {
+                    if (e.target.result == undefined) return; //them de khong loi duoi
+                    dictNames = JSON.parse(e.target.result.data);
+                    if (JSON.stringify(tmpNames) != '{}') {
+                        if (JSON.stringify(dictNames) == '{}') dictNames = { Han: [], HanViet: {} };
+                        let orgText = Object.keys(tmpNames);
+                        for (let i = 0; i < orgText.length; i++)
+                            if (tmpNames[orgText[i]].action == 'Update') {
+                                if (dictNames.Han.indexOf(orgText[i]) < 0) dictNames.Han.push(orgText[i]);
+                                dictNames.HanViet[orgText[i]] = tmpNames[orgText[i]].transText;
+                            }
+                            else if (dictNames.HanViet[orgText[i]] != undefined) {
+                                delete dictNames.HanViet[orgText[i]];
+                                dictNames.Han.splice(dictNames.Han.indexOf(orgText[i]), 1);
+                            }
+                        dictNames.Han.sort((b, a) => a.length - b.length || a.localeCompare(b));
+                    }
+                    dictReady.Names = true;
+                }
+                transaction.oncomplete = () => { dbase.close(); }
+            }
+        }
+    }
+
+    function saveEssentialDicts() {
+        const request = indexedDB.open("QTlikedWeb", 1);
+        request.onsuccess = () => {
+            dbase = request.result;
+            const transaction = dbase.transaction(['essentialDicts'], 'readwrite');
+            const store = transaction.objectStore('essentialDicts');
+            store.put({ name: 'Vietphrase', data: JSON.stringify(dictVP) }).onsuccess = function (e) {
+                console.log(e.target.result);
+            }
+            store.put({ name: 'Names', data: JSON.stringify(dictNames) }).onsuccess = function (e) {
+                console.log(e.target.result);
+            }
+            transaction.oncomplete = () => { dbase.close(); }
+        }
+    }
+
+    function saveDictVP() {
+        const request = indexedDB.open("QTlikedWeb", 1);
+        request.onsuccess = () => {
+            dbase = request.result;
+            const transaction = dbase.transaction(['essentialDicts'], 'readwrite');
+            transaction.objectStore('essentialDicts').put({ name: 'Vietphrase', data: JSON.stringify(dictVP) }).onsuccess = function (e) {
+                console.log(e.target.result);
+            }
+            transaction.oncomplete = () => { dbase.close(); }
+        }
+    }
+
+    function saveDictNames() {
+        const request = indexedDB.open("QTlikedWeb", 1);
+        request.onsuccess = () => {
+            dbase = request.result;
+            const transaction = dbase.transaction(['essentialDicts'], 'readwrite');
+            transaction.objectStore('essentialDicts').put({ name: 'Names', data: JSON.stringify(dictNames) }).onsuccess = function (e) {
+                console.log(e.target.result);
+            }
+            transaction.oncomplete = () => { dbase.close(); }
+        }
+    }
+
+    function saveExtraDicts() {
+        const request = indexedDB.open("QTlikedWeb", 1);
+        request.onsuccess = () => {
+            dbase = request.result;
+            const transaction = dbase.transaction(['extraDicts'], 'readwrite');
+            const store = transaction.objectStore('extraDicts');
+            for (let i = 0; i < extraDicts.length; i++)
+                store.put({ realName: extraDicts[i].realName, data: JSON.stringify(extraDicts[i]) }).onsuccess = function (e) {
+                    console.log(e.target.result);
+                }
+            transaction.oncomplete = () => { dbase.close(); }
+        }
+    }
+
+    function saveOneExtraDict(dict) {
+        const request = indexedDB.open("QTlikedWeb", 1);
+        request.onsuccess = () => {
+            dbase = request.result;
+            const transaction = dbase.transaction(['extraDicts'], 'readwrite');
+            transaction.objectStore('extraDicts')
+                .put({ realName: dict.realName, data: JSON.stringify(dict) }).onsuccess = function (e) {
+                    console.log(e.target.result);
+                }
+            transaction.oncomplete = () => { dbase.close(); }
+        }
+    }
+
+    function deleteOneExtraDict(realName) {
+        const request = indexedDB.open("QTlikedWeb", 1);
+        request.onsuccess = () => {
+            dbase = request.result;
+            const transaction = dbase.transaction(['extraDicts'], 'readwrite');
+            transaction.objectStore('extraDicts').delete(realName).onsuccess = function (e) {
+                console.log(e.target.result);
+            }
+            transaction.oncomplete = () => { dbase.close(); }
+        }
+    }
+
+    function deleteDatabase() {
+        const request = indexedDB.deleteDatabase("QTlikedWeb");
+        request.onerror = function (e) { console.log('Delete database error:', e.target.error); }
+        request.onsuccess = function (e) { console.log('Deleted database succesful'); }
+        request.oncomplete = () => { dbase.close(); }
+    }
+
+    ///////////////////////////////////////////////////////
+    function loadOnSitePhienAm(dict = 'ChinesePhienAmWords.txt') {
+        fetch(dict)
+            .then((res) => res.text())
+            .then((data) => {
+                dictPhienAm = rawToDict(data.trim());
+                dictReady.PhienAm = true;
+            });
+    }
+
+    function loadOnSiteVietphrase(dict = 'VietPhrase.txt') {
+        fetch(dict)
+            .then((res) => res.text())
+            .then((data) => {
+                dictVP = rawToDict(data.trim());
+                dictReady.Vietphrase = true;
+            });
+    }
+    function loadOnSiteNames(dict = 'Names.txt') {
+        fetch(dict)
+            .then((res) => res.text())
+            .then((data) => {
+                dictNames = rawToDict(data.trim());
+                dictReady.Names = true;
+            });
+    }
+
+    /////////////////////////////////////////////////////
+    function countRepeatWords(myString = 'hello', from = 2, upto = 10, frequence = 3) {
+        
+        myString=myString.trim();
+        let tmpString = myString;
+        for (let i = 0; i < marks.length; i++)
+            tmpString = tmpString.replaceAll(marks[i], '\u0528');
+
+        let searchString = '';
+        let mySet = new Set();
+        let tmpArr = tmpString.split('\u0528');
+        for (let i = 0; i < tmpArr.length; i++)
+            for (let j = 0; j < tmpArr[i].length; j++)
+                for (let k = from; k <= upto; k++) {
+                    if (j + k > tmpArr[i].length) continue;
+                    searchString = tmpArr[i].slice(j, j + k).trim();
+                    if (searchString.length >= from) mySet.add(searchString);
+                }
+
+        let result = [{ 'word': 'word', 'freq': 0 }];
+        result.pop();  //Xoa cai dinh nghia o tren di
+        let searchArr = Array.from(mySet);
+
+        let freq = 0;
+        for (let i = 0; i < searchArr.length; i++) {
+            freq = myString.split(searchArr[i]).length - 1;
+            if (freq > frequence) result.push({ 'word': searchArr[i], 'freq': freq });
+        }
+
+        result.sort((a, b) => { return b.freq - a.freq || b.length-a.length}); //b.word.localeCompare(a.word)
+        return result;
+    }
+
+    function isChineseText(text) {
+            regex=/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff66-\uff9f]/
+            return (text.match(regex) != null);
+        }
+    
+    function normalizeChineseText(text) {
+        // Replace ideographic spaces (U+3000) with normal spaces
+        text = text.replace(/\u3000/g, ' ');
+        
+        // Replace Chinese punctuation marks with Western equivalents
+        text = text.replace(/。/g, '. ');  // Chinese period → Western period
+        text = text.replace(/，/g, ', ');  // Chinese comma → Western comma
+        text = text.replace(/、/g, ', ');  // Chinese enumeration comma → Western comma
+        text = text.replace(/！/g, '! ');  // Chinese exclamation → Western exclamation
+        text = text.replace(/？/g, '? ');  // Chinese question → Western question
+        text = text.replace(/：/g, ': ');  // Chinese colon → Western colon
+        text = text.replace(/；/g, '; ');  // Chinese semicolon → Western semicolon
+        text = text.replace(/"/g, '"');   // Chinese left quote → Western quote
+        text = text.replace(/"/g, '"');   // Chinese right quote → Western quote
+        text = text.replace(/'/g, "'");   // Chinese left single quote → Western quote
+        text = text.replace(/'/g, "'");   // Chinese right single quote → Western quote
+        text = text.replace(/（/g, '(');  // Chinese left paren → Western paren
+        text = text.replace(/）/g, ')');  // Chinese right paren → Western paren
+        text = text.replace(/【/g, '[');  // Chinese left bracket
+        text = text.replace(/】/g, ']');  // Chinese right bracket
+        
+        // Replace multiple spaces with single space (but keep newlines)
+        text = text.replace(/ {2,}/g, ' ');
+        
+        return text;
+    }
+    
+    async function translateFromClipboard() {
+        try {
+            let text = await navigator.clipboard.readText();
+            if (text && text.trim()) {
+                text = normalizeChineseText(text); // Normalize spaces
+                document.getElementById('boxTrung').value = text;
+                // Trigger translation by dispatching change event
+                const event = new Event('change', { bubbles: true });
+                document.getElementById('boxTrung').dispatchEvent(event);
+                // Switch to Trung view
+                document.getElementById('boxTrung').style.display = 'block';
+                document.getElementById('boxTuDien').style.display = 'none';
+            } else {
+                alert('Clipboard is empty or contains no text!');
+            }
+        } catch (err) {
+            console.error('Failed to read clipboard:', err);
+            alert('Cannot read clipboard. Please make sure you\'re using HTTPS or localhost, and have granted clipboard permission.');
+        }
+    }
+    
+    function retranslate() {
+        let text = document.getElementById('boxTrung').value;
+        if (text && text.trim()) {
+            // Trigger translation by dispatching change event
+            const event = new Event('change', { bubbles: true });
+            document.getElementById('boxTrung').dispatchEvent(event);
+        } else {
+            alert('Không có nội dung để dịch!');
+        }
+    }
+    
+    function openWebpageTranslator() {
+        document.getElementById('mainMenu').style.display = 'none';
+        document.getElementById('modalOverlay').style.display = 'block';
+        document.getElementById('frmWebpage').style.display = 'block';
+        document.getElementById('webpageUrl').value = '';
+        document.getElementById('webpageLoading').style.display = 'none';
+        document.getElementById('webpageError').style.display = 'none';
+        document.getElementById('webpageUrl').focus();
+    }
+    
+    function closeWebpageTranslator() {
+        document.getElementById('modalOverlay').style.display = 'none';
+        document.getElementById('frmWebpage').style.display = 'none';
+    }
+    
+    function extractChineseText(html) {
+        // Remove script and style tags
+        html = html.replace(/<script[^>]*>([\s\S]*?)<\/script>/gi, '');
+        html = html.replace(/<style[^>]*>([\s\S]*?)<\/style>/gi, '');
+        
+        // Remove HTML tags
+        let text = html.replace(/<[^>]+>/g, ' ');
+        
+        // Decode HTML entities
+        const textarea = document.createElement('textarea');
+        textarea.innerHTML = text;
+        text = textarea.value;
+        
+        // Extract only Chinese characters and common punctuation
+        const chineseRegex = /[\u4e00-\u9fff\u3400-\u4dbf\uff00-\uffef\u3000-\u303f\s]+/g;
+        const matches = text.match(chineseRegex);
+        
+        if (matches) {
+            text = matches.join('\n').trim();
+            // Clean up excessive whitespace
+            text = text.replace(/\n{3,}/g, '\n\n');
+            text = text.replace(/ {2,}/g, ' ');
+            return text;
+        }
+        return '';
+    }
+    
+    async function fetchAndTranslateWebpage() {
+        const url = document.getElementById('webpageUrl').value.trim();
+        
+        if (!url) {
+            document.getElementById('webpageError').textContent = 'Vui lòng nhập URL!';
+            document.getElementById('webpageError').style.display = 'block';
+            return;
+        }
+        
+        // Validate URL
+        try {
+            new URL(url);
+        } catch (e) {
+            document.getElementById('webpageError').textContent = 'URL không hợp lệ! Vui lòng nhập URL đầy đủ (VD: https://example.com)';
+            document.getElementById('webpageError').style.display = 'block';
+            return;
+        }
+        
+        // Show loading
+        document.getElementById('webpageLoading').style.display = 'block';
+        document.getElementById('webpageError').style.display = 'none';
+        document.getElementById('btnFetchWebpage').disabled = true;
+        
+        try {
+            // Use CORS proxy to fetch the webpage
+            const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
+            const response = await fetch(proxyUrl);
+            
+            if (!response.ok) {
+                throw new Error('Không thể tải trang web');
+            }
+            
+            const data = await response.json();
+            const html = data.contents;
+            
+            // Extract Chinese text
+            const chineseText = extractChineseText(html);
+            
+            if (!chineseText) {
+                throw new Error('Không tìm thấy nội dung tiếng Trung trên trang này');
+            }
+            
+            // Close modal
+            closeWebpageTranslator();
+            
+            // Normalize and paste into boxTrung
+            const normalizedText = normalizeChineseText(chineseText);
+            document.getElementById('boxTrung').value = normalizedText;
+            
+            // Trigger translation
+            const event = new Event('change', { bubbles: true });
+            document.getElementById('boxTrung').dispatchEvent(event);
+            
+            // Switch to Trung view
+            document.getElementById('lblTrung').click();
+            
+        } catch (error) {
+            document.getElementById('webpageError').textContent = 'Lỗi: ' + error.message + '. Vui lòng thử lại hoặc kiểm tra URL.';
+            document.getElementById('webpageError').style.display = 'block';
+        } finally {
+            document.getElementById('webpageLoading').style.display = 'none';
+            document.getElementById('btnFetchWebpage').disabled = false;
+        }
+    }
+    
+    function applyTheme() {
+        const themes = {
+            default: { bg: '#FFFFFF', text: '#1A1A1A' },
+            sepia: { bg: '#F5E6D3', text: '#3C3C3C' },
+            green: { bg: '#E2EAD2', text: '#2D3227' },
+            dark: { bg: '#121212', text: '#B3B3B3' }
+        };
+        
+        const theme = themes[Options.theme] || themes.default;
+        document.documentElement.style.setProperty('--bg-color', theme.bg);
+        document.documentElement.style.setProperty('--text-color', theme.text);
+        document.documentElement.style.setProperty('--font-family', Options.fontFamily || 'Georgia, serif');
+        document.documentElement.style.setProperty('--font-size', (Options.fontSize || 16) + 'px');
+        document.documentElement.style.setProperty('--line-height', Options.lineHeight || 1.5);
+        document.documentElement.style.setProperty('--paragraph-spacing', (Options.paragraphSpacing || 1) + 'em');
+    }
+    /* -------------------------------------------- */
+    document.getElementById('boxVp').onclick = boxVpClick;
+    document.getElementById('boxVp').oncontextmenu = loadBoxVp_contextMenu;
+    document.getElementById('boxPhienAm').onclick = boxPhienAmClick;
+    document.getElementById('boxPhienAm').ondblclick = boxPhienAmDblClick;
+    document.getElementById('boxTuLap').oncontextmenu = loadBoxVp_contextMenu;
+    document.getElementById('lblMenu').onclick = loadMainMenu;
+    document.getElementById('btnWebpage').onclick = openWebpageTranslator;
+    document.getElementById('btnFetchWebpage').onclick = fetchAndTranslateWebpage;
+    document.getElementById('btnCancelWebpage').onclick = closeWebpageTranslator;
+    document.getElementById('modalOverlay').onclick = closeWebpageTranslator;
+    document.getElementById('ctxtMenu_editName').onclick = () => loadFrmUpdateDict('Name');
+    document.getElementById('ctxtMenu_editVp').onclick = () => loadFrmUpdateDict('Vietphrase');
+    document.getElementById('menuOptions').onclick = loadFrmOptions;
+
+    document.getElementById('boxTrung').onchange = () => {
+        let text = document.getElementById('boxTrung').value;
+        text = normalizeChineseText(text); // Normalize spaces
+        document.getElementById('boxTrung').value = text;
+        
+        let text1 = translate1(text);
+        let text2 = translate2(text);
+        let text3 = translate3(text);
+        
+        let textPhienAm = translatePhienAm(text);
+        document.getElementById('boxVp').innerHTML = VpToHTML(text2);
+        document.getElementById('boxPhienAm').innerHTML = PhienAmToHTML(textPhienAm);
+        document.getElementById('lblVp').click();
+        document.getElementById('lblTuDien').click();
+        document.getElementById('lblTuLap').style.display='revert';
+    }
+
+    document.getElementById('lblTuDien').onclick = () => {
+        document.getElementById('lblTuDien').style.fontWeight = '800';
+        document.getElementById('lblTrung').style.fontWeight = '100';
+        document.getElementById('boxTrung').style.display = 'none';
+        document.getElementById('boxTuDien').style.display = 'block';
+    }
+
+    document.getElementById('lblTrung').onclick = () => {
+        document.getElementById('lblTuDien').style.fontWeight = '100';
+        document.getElementById('lblTrung').style.fontWeight = '800';
+        document.getElementById('boxTrung').style.display = 'block';
+        document.getElementById('boxTuDien').style.display = 'none';
+    }
+    
+    document.getElementById('btnTranslateClipboard').onclick = translateFromClipboard;
+    document.getElementById('btnRetranslate').onclick = retranslate;
+
+    document.getElementById('lblVp').onclick = () => {
+        document.getElementById('lblVp').style.fontWeight = '800';
+        document.getElementById('lblPhienAm').style.fontWeight = '100';
+        document.getElementById('lblTuLap').style.fontWeight = '100';
+        document.getElementById('boxVp').style.display = 'block';
+        document.getElementById('boxPhienAm').style.display = 'none';
+        document.getElementById('boxTuLap').style.display = 'none';
+    }
+
+    document.getElementById('lblPhienAm').onclick = () => {
+        document.getElementById('lblVp').style.fontWeight = '100';
+        document.getElementById('lblPhienAm').style.fontWeight = '800';
+        document.getElementById('lblTuLap').style.fontWeight = '100';
+        document.getElementById('boxVp').style.display = 'none';
+        document.getElementById('boxPhienAm').style.display = 'block';
+        document.getElementById('boxTuLap').style.display = 'none';
+    }
+    
+    document.getElementById('lblTuLap').onclick = () => {
+        document.getElementById('lblVp').style.fontWeight = '100';
+        document.getElementById('lblPhienAm').style.fontWeight = '100';
+        document.getElementById('lblTuLap').style.fontWeight = '800';
+        document.getElementById('boxVp').style.display = 'none';
+        document.getElementById('boxPhienAm').style.display = 'none';
+        document.getElementById('boxTuLap').style.display = 'block';
+        let repeatedWords=countRepeatWords(document.getElementById('boxTrung').value);
+        document.getElementById('boxTuLap').innerText='';
+        for(let i=0; i<repeatedWords.length; i++) 
+        document.getElementById('boxTuLap').innerHTML+=repeatedWords[i].freq+'  '+repeatedWords[i].word+' = '+translateSimple(repeatedWords[i].word)+' = '+translatePhienAmSimple(repeatedWords[i].word)+'<br>';
+        
+    }
+
+    document.body.onclick = (event) => {
+        //console.log(event.target);
+        //console.log(event.currentTarget);
+        if (event.target.classList[0] != 'menuItem' && event.target.id != 'lblMenu') {
+            document.getElementById(`mainMenu`).style.display = `none`;
+            document.getElementById(`boxVp_contextMenu`).style.display = `none`;
+        }
+    }
+
+    document.getElementById("frmOptions_oneMeaning").onclick = (event) => {
+        if (event.target.checked) document.getElementById("frmOptions_lblLimiter").style.display = "block";
+        else document.getElementById("frmOptions_lblLimiter").style.display = "none";
+    }
+
+    document.getElementById('menuExportVp').onclick = () => { SaveFile(dictToRaw(dictVP), 'Vietphrase',true); }
+    document.getElementById('menuExportNames').onclick = () => { SaveFile(dictToRaw(dictNames), 'Names'); }
+
+    document.getElementById('frmOptions_btnCancel').onclick = frmOptions_btnCancelClick;
+    document.getElementById('frmOptions_btnSave').onclick = frmOptions_btnSaveClick;
+
+    document.getElementById('frmUpdate_txtChinese').onblur = function () {  //this wont fire ifs from tablle cell
+        let text = document.getElementById('frmUpdate_txtChinese').innerText;
+        text = translatePhienAmSimple(text);
+
+        if (document.getElementById('frmUpdate_lblNameVP').innerText == 'Name')
+            document.getElementById('frmUpdate_txtPhienAm').innerText = toUpperCaseFirstLetterEachWord(text);
+        else document.getElementById('frmUpdate_txtPhienAm').innerText = text;
+    }
+
+    document.getElementById('frmUpdate_btnSave').onclick = frmUpdate_btnSaveClick;
+    document.getElementById('frmUpdate_btnDelete').onclick = frmUpdate_btnDeleteClick;
+    document.getElementById('frmUpdate_btnCancel').onclick = frmUpdate_btnCancelClick;
+
+    firstRun(); //khoi tao indexedDb neu chua lam
+    if (window.location.search.toLowerCase() == '?cosan') {
+        loadOnSitePhienAm();
+        loadOnSiteVietphrase();
+        loadOnSiteNames();
+    } else {
+        loadDictNames();
+        loadDictVP();
+        loadExtraDicts();
+    }
+    document.getElementById('frmOptions').style.display = 'none';
+    document.getElementById('frmUpdate').style.display = 'none';
+    applyTheme(); // Apply theme on page load
+</script>
+
+</html>

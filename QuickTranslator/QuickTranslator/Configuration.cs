@@ -119,10 +119,12 @@ namespace QuickTranslator
 			Configuration result = null;
 			try
 			{
+#pragma warning disable SYSLIB0011 // BinaryFormatter is obsolete
 				IFormatter formatter = new BinaryFormatter();
 				stream = new FileStream(configFilePath, FileMode.Open, FileAccess.Read, FileShare.None);
 				int arg_2E_0 = (int)formatter.Deserialize(stream);
 				result = (Configuration)formatter.Deserialize(stream);
+#pragma warning restore SYSLIB0011
 			}
 			finally
 			{
@@ -139,10 +141,12 @@ namespace QuickTranslator
 			Stream stream = null;
 			try
 			{
+#pragma warning disable SYSLIB0011 // BinaryFormatter is obsolete
 				IFormatter formatter = new BinaryFormatter();
 				stream = new FileStream(configFilePath, FileMode.Create, FileAccess.Write, FileShare.None);
 				formatter.Serialize(stream, 1);
 				formatter.Serialize(stream, this);
+#pragma warning restore SYSLIB0011
 			}
 			finally
 			{

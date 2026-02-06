@@ -245,10 +245,9 @@ namespace WeifenLuo.WinFormsUI.Docking
                 if (content == null)
                     return null;
 
+                // ContextMenu is deprecated in .NET 8+, only use ContextMenuStrip
                 if (content.DockHandler.TabPageContextMenuStrip != null)
                     return content.DockHandler.TabPageContextMenuStrip;
-                else if (content.DockHandler.TabPageContextMenu != null)
-                    return content.DockHandler.TabPageContextMenu;
                 else
                     return null;
             }
@@ -273,9 +272,8 @@ namespace WeifenLuo.WinFormsUI.Docking
                 return;
             }
 
-            ContextMenu contextMenu = menu as ContextMenu;
-            if (contextMenu != null)
-                contextMenu.Show(this, position);
+            // ContextMenu is deprecated in .NET 8+
+            // Old code for backward compatibility removed
         }
 
         private Rectangle CaptionRectangle

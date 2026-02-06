@@ -1465,8 +1465,23 @@ namespace TranslatorEngine
 
 		private static void loadLuatNhanDictionaryWithNewThread(object stateInfo)
 		{
-			TranslatorEngine.loadLuatNhanDictionary();
-			((ManualResetEvent)stateInfo).Set();
+			try
+			{
+				TranslatorEngine.loadLuatNhanDictionary();
+			}
+			catch (FileNotFoundException)
+			{
+				// Optional dictionary not available - silently ignore
+				Console.WriteLine("[TranslatorEngine] LuatNhan dictionary not configured (optional)");
+			}
+			catch (Exception ex)
+			{
+				Console.WriteLine($"[TranslatorEngine] Warning: Failed to load LuatNhan dictionary: {ex.Message}");
+			}
+			finally
+			{
+				((ManualResetEvent)stateInfo).Set();
+			}
 		}
 
 		private static void loadLuatNhanDictionary()
@@ -1805,12 +1820,36 @@ namespace TranslatorEngine
 
 		private static void loadCedictDictionaryWithNewThread(object stateInfo)
 		{
-			TranslatorEngine.loadCedictDictionary();
+			try
+			{
+				TranslatorEngine.loadCedictDictionary();
+			}
+			catch (FileNotFoundException)
+			{
+				// Optional dictionary not available - silently ignore
+				Console.WriteLine("[TranslatorEngine] CEDict dictionary not configured (optional)");
+			}
+			catch (Exception ex)
+			{
+				Console.WriteLine($"[TranslatorEngine] Warning: Failed to load CEDict dictionary: {ex.Message}");
+			}
 		}
 
 		private static void loadChinesePhienAmEnglishDictionaryWithNewThread(object stateInfo)
 		{
-			TranslatorEngine.loadChinesePhienAmEnglishDictionary();
+			try
+			{
+				TranslatorEngine.loadChinesePhienAmEnglishDictionary();
+			}
+			catch (FileNotFoundException)
+			{
+				// Optional dictionary not available - silently ignore
+				Console.WriteLine("[TranslatorEngine] ChinesePhienAmEnglish dictionary not configured (optional)");
+			}
+			catch (Exception ex)
+			{
+				Console.WriteLine($"[TranslatorEngine] Warning: Failed to load ChinesePhienAmEnglish dictionary: {ex.Message}");
+			}
 		}
 
 		private static void loadPronounDictionaryWithNewThread(object stateInfo)
@@ -1821,27 +1860,67 @@ namespace TranslatorEngine
 
 		private static void loadIgnoredChinesePhraseListsWithNewThread(object stateInfo)
 		{
-			TranslatorEngine.loadIgnoredChinesePhraseLists();
+			try
+			{
+				TranslatorEngine.loadIgnoredChinesePhraseLists();
+			}
+			catch (FileNotFoundException)
+			{
+				// Optional dictionary not available - silently ignore
+				Console.WriteLine("[TranslatorEngine] IgnoredChinesePhrases list not configured (optional)");
+			}
+			catch (Exception ex)
+			{
+				Console.WriteLine($"[TranslatorEngine] Warning: Failed to load IgnoredChinesePhrases: {ex.Message}");
+			}
 		}
 
 		private static void loadOnlyVietPhraseDictionaryHistoryWithNewThread(object stateInfo)
 		{
-			TranslatorEngine.loadOnlyVietPhraseDictionaryHistory();
+			try
+			{
+				TranslatorEngine.loadOnlyVietPhraseDictionaryHistory();
+			}
+			catch (Exception ex)
+			{
+				Console.WriteLine($"[TranslatorEngine] Warning: Failed to load VietPhrase history: {ex.Message}");
+			}
 		}
 
 		private static void loadOnlyNameDictionaryHistoryWithNewThread(object stateInfo)
 		{
-			TranslatorEngine.loadOnlyNameDictionaryHistory();
+			try
+			{
+				TranslatorEngine.loadOnlyNameDictionaryHistory();
+			}
+			catch (Exception ex)
+			{
+				Console.WriteLine($"[TranslatorEngine] Warning: Failed to load Name history: {ex.Message}");
+			}
 		}
 
 		private static void loadOnlyNamePhuDictionaryHistoryWithNewThread(object stateInfo)
 		{
-			TranslatorEngine.loadOnlyNamePhuDictionaryHistory();
+			try
+			{
+				TranslatorEngine.loadOnlyNamePhuDictionaryHistory();
+			}
+			catch (Exception ex)
+			{
+				Console.WriteLine($"[TranslatorEngine] Warning: Failed to load NamePhu history: {ex.Message}");
+			}
 		}
 
 		private static void loadHanVietDictionaryHistoryWithNewThread(object stateInfo)
 		{
-			TranslatorEngine.loadHanVietDictionaryHistory();
+			try
+			{
+				TranslatorEngine.loadHanVietDictionaryHistory();
+			}
+			catch (Exception ex)
+			{
+				Console.WriteLine($"[TranslatorEngine] Warning: Failed to load HanViet history: {ex.Message}");
+			}
 		}
 
 		private static void loadOnlyVietPhraseDictionaryHistory()
