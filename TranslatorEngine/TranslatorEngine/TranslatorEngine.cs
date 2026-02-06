@@ -1831,7 +1831,8 @@ namespace TranslatorEngine
 			}
 			catch (Exception ex)
 			{
-				Console.WriteLine($"[TranslatorEngine] Warning: Failed to load CEDict dictionary: {ex.Message}");
+				Console.WriteLine($"[TranslatorEngine] ERROR: Failed to load CEDict dictionary: {ex.Message}");
+				Console.WriteLine(ex.StackTrace);
 			}
 		}
 

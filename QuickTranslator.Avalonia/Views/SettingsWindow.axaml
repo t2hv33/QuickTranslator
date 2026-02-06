@@ -1,0 +1,332 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:QuickTranslator.Avalonia.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+        x:Class="QuickTranslator.Avalonia.Views.SettingsWindow"
+        x:DataType="vm:SettingsViewModel"
+        Title="Cài Đặt - Settings"
+        Width="800" Height="600"
+        MinWidth="600" MinHeight="400"
+        WindowStartupLocation="CenterOwner">
+
+    <Design.DataContext>
+        <vm:SettingsViewModel/>
+    </Design.DataContext>
+
+    <Window.Styles>
+        <Style Selector="TextBlock.header">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="0,10,0,5"/>
+            <Setter Property="Foreground" Value="#2c3e50"/>
+        </Style>
+        
+        <Style Selector="TextBlock.label">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Margin" Value="5,5,5,2"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        
+        <Style Selector="TextBlock.value">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="5,2,5,5"/>
+            <Setter Property="Foreground" Value="#555"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        
+        <Style Selector="Border.section">
+            <Setter Property="BorderBrush" Value="#ddd"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="15"/>
+            <Setter Property="Margin" Value="0,5,0,10"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="5"/>
+        </Style>
+        
+        <Style Selector="CheckBox">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Margin" Value="5"/>
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,*,Auto" Background="#ecf0f1">
+        <!-- Header -->
+        <Border Grid.Row="0" Background="#3498db" Padding="20,15">
+            <StackPanel>
+                <TextBlock Text="⚙️ Cài Đặt Hệ Thống" 
+                          FontSize="20" 
+                          FontWeight="Bold" 
+                          Foreground="White"/>
+                <TextBlock Text="Thông tin từ điển và cấu hình dịch thuật" 
+                          FontSize="12" 
+                          Foreground="#ecf0f1"
+                          Margin="0,5,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Settings Content -->
+        <ScrollViewer Grid.Row="1" Padding="20" Margin="0,0,0,10">
+            <StackPanel Spacing="10" Margin="0,0,0,30">
+                
+                <!-- Dictionary Statistics -->
+                <Border Classes="section">
+                    <StackPanel>
+                        <TextBlock Classes="header" Text="📊 Thống Kê Từ Điển"/>
+                        
+                        <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                            <TextBlock Grid.Row="0" Grid.Column="0" Classes="label" Text="VietPhrase:"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" Classes="value" 
+                                      Text="{Binding VietPhraseCount, StringFormat='{}{0:N0} entries'}"/>
+                            
+                            <TextBlock Grid.Row="1" Grid.Column="0" Classes="label" Text="PhienAm (Hán Việt):"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Classes="value" 
+                                      Text="{Binding PhienAmCount, StringFormat='{}{0:N0} entries'}"/>
+                            
+                            <TextBlock Grid.Row="2" Grid.Column="0" Classes="label" Text="Names Dictionary:"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Classes="value" 
+                                      Text="{Binding NamesCount, StringFormat='{}{0:N0} entries'}"/>
+                            
+                            <TextBlock Grid.Row="3" Grid.Column="0" Classes="label" Text="Names Phụ:"/>
+                            <TextBlock Grid.Row="3" Grid.Column="1" Classes="value" 
+                                      Text="{Binding NamesPhuCount, StringFormat='{}{0:N0} entries'}"/>
+                            
+                            <TextBlock Grid.Row="4" Grid.Column="0" Classes="label" Text="Trạng thái:"/>
+                            <TextBlock Grid.Row="4" Grid.Column="1" Classes="value" 
+                                      Text="{Binding DictionaryStatus}"
+                                      Foreground="#27ae60"
+                                      FontWeight="Bold"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Dictionary Paths -->
+                <Border Classes="section">
+                    <StackPanel>
+                        <TextBlock Classes="header" Text="📁 Đường Dẫn Từ Điển"/>
+                        
+                        <TextBlock Classes="label" Text="Working Directory:"/>
+                        <TextBlock Classes="value" Text="{Binding WorkingDirectory}"/>
+                        
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,5">
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Classes="label" Text="VietPhrase.txt:"/>
+                                <TextBlock Classes="value" Text="{Binding VietPhrasePath}"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" 
+                                   Command="{Binding BrowseVietPhraseCommand}"
+                                   Content="📂 Browse"
+                                   Padding="10,5"
+                                   Margin="5,0,0,0"
+                                   VerticalAlignment="Center"/>
+                        </Grid>
+                        
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,5">
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Classes="label" Text="ChinesePhienAmWords.txt:"/>
+                                <TextBlock Classes="value" Text="{Binding PhienAmPath}"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" 
+                                   Command="{Binding BrowsePhienAmCommand}"
+                                   Content="📂 Browse"
+                                   Padding="10,5"
+                                   Margin="5,0,0,0"
+                                   VerticalAlignment="Center"/>
+                        </Grid>
+                        
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,5">
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Classes="label" Text="Names.txt:"/>
+                                <TextBlock Classes="value" Text="{Binding NamesPath}"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" 
+                                   Command="{Binding BrowseNamesCommand}"
+                                   Content="📂 Browse"
+                                   Padding="10,5"
+                                   Margin="5,0,0,0"
+                                   VerticalAlignment="Center"/>
+                        </Grid>
+                        
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,5">
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Classes="label" Text="LacViet.txt:"/>
+                                <TextBlock Classes="value" Text="{Binding LacVietPath}"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" 
+                                   Command="{Binding BrowseLacVietCommand}"
+                                   Content="📂 Browse"
+                                   Padding="10,5"
+                                   Margin="5,0,0,0"
+                                   VerticalAlignment="Center"/>
+                        </Grid>
+                        
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,5">
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Classes="label" Text="ThieuChuu.txt:"/>
+                                <TextBlock Classes="value" Text="{Binding ThieuChuuPath}"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" 
+                                   Command="{Binding BrowseThieuChuuCommand}"
+                                   Content="📂 Browse"
+                                   Padding="10,5"
+                                   Margin="5,0,0,0"
+                                   VerticalAlignment="Center"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Display Theme Settings (Kindle-style) -->
+                <Border Classes="section">
+                    <StackPanel>
+                        <TextBlock Classes="header" Text="🎨 Giao Diện Hiển Thị"/>
+                        
+                        <TextBlock Classes="label" Text="Font chữ:"/>
+                        <ComboBox SelectedIndex="{Binding FontFamilyIndex}"
+                                 Margin="5"
+                                 MinWidth="300">
+                            <ComboBoxItem Content="Arial"/>
+                            <ComboBoxItem Content="Times New Roman"/>
+                            <ComboBoxItem Content="Georgia"/>
+                            <ComboBoxItem Content="Palatino"/>
+                            <ComboBoxItem Content="Bookerly (Kindle-style)"/>
+                            <ComboBoxItem Content="Microsoft YaHei (Tiếng Trung)"/>
+                        </ComboBox>
+                        
+                        <TextBlock Classes="label" Text="Cỡ chữ:"/>
+                        <ComboBox SelectedIndex="{Binding FontSizeIndex}"
+                                 Margin="5"
+                                 MinWidth="300">
+                            <ComboBoxItem Content="12pt - Nhỏ"/>
+                            <ComboBoxItem Content="14pt - Trung bình"/>
+                            <ComboBoxItem Content="16pt - Lớn"/>
+                            <ComboBoxItem Content="18pt - Rất lớn"/>
+                            <ComboBoxItem Content="20pt - Cực lớn"/>
+                        </ComboBox>
+                        
+                        <TextBlock Classes="label" Text="Màu nền:"/>
+                        <ComboBox SelectedIndex="{Binding BackgroundColorIndex}"
+                                 Margin="5"
+                                 MinWidth="300">
+                            <ComboBoxItem Content="⚪ Trắng - Mặc định"/>
+                            <ComboBoxItem Content="📄 Vàng kem - Kindle Classic"/>
+                            <ComboBoxItem Content="☕ Nâu nhạt - Sepia"/>
+                            <ComboBoxItem Content="🌙 Xám nhạt - Night Mode Light"/>
+                            <ComboBoxItem Content="🌃 Xám đen - Dark Mode"/>
+                        </ComboBox>
+                        
+                        <TextBlock Classes="label" Text="Độ sáng văn bản:"/>
+                        <ComboBox SelectedIndex="{Binding TextBrightnessIndex}"
+                                 Margin="5"
+                                 MinWidth="300">
+                            <ComboBoxItem Content="Tối (#000000)"/>
+                            <ComboBoxItem Content="Đậm (#333333)"/>
+                            <ComboBoxItem Content="Trung bình (#555555)"/>
+                            <ComboBoxItem Content="Nhạt (#777777)"/>
+                        </ComboBox>
+                        
+                        <TextBlock Classes="label" Text="Khoảng cách dòng:"/>
+                        <ComboBox SelectedIndex="{Binding LineSpacingIndex}"
+                                 Margin="5"
+                                 MinWidth="300">
+                            <ComboBoxItem Content="1.0 - Gọn"/>
+                            <ComboBoxItem Content="1.2 - Bình thường"/>
+                            <ComboBoxItem Content="1.5 - Thoải mái"/>
+                            <ComboBoxItem Content="1.8 - Rộng"/>
+                            <ComboBoxItem Content="2.0 - Rất rộng"/>
+                        </ComboBox>
+                        
+                        <Button Content="🔄 Áp Dụng Theme" 
+                               Command="{Binding ApplyThemeCommand}"
+                               Padding="15,8"
+                               Margin="5,15,5,5"
+                               Background="#9b59b6"
+                               Foreground="White"
+                               BorderThickness="0"
+                               CornerRadius="4"
+                               HorizontalAlignment="Left"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Translation Settings -->
+                <Border Classes="section">
+                    <StackPanel>
+                        <TextBlock Classes="header" Text="🔧 Tùy Chọn Dịch"/>
+                        
+                        <CheckBox Content="Chỉ hiển thị nghĩa đầu tiên [0] của VietPhrase" 
+                                 IsChecked="{Binding ShowOnlyFirstMeaning}"/>
+                        
+                        <CheckBox Content="Ưu tiên dịch tên riêng (Names)" 
+                                 IsChecked="{Binding PrioritizeNames}"/>
+                        
+                        <TextBlock Classes="label" Text="Thuật toán dịch:"/>
+                        <ComboBox SelectedIndex="{Binding TranslationAlgorithm}"
+                                 Margin="5"
+                                 MinWidth="300">
+                            <ComboBoxItem Content="1 - Chỉ đại từ (Pronouns only)"/>
+                            <ComboBoxItem Content="2 - Đại từ + Tên riêng"/>
+                            <ComboBoxItem Content="3 - Đại từ + Tên + VietPhrase (Khuyến nghị)"/>
+                        </ComboBox>
+                        
+                        <TextBlock Classes="label" Text="Định dạng kết quả:"/>
+                        <ComboBox SelectedIndex="{Binding WrapType}"
+                                 Margin="5"
+                                 MinWidth="300">
+                            <ComboBoxItem Content="0 - Không dấu ngoặc"/>
+                            <ComboBoxItem Content="1 - Dấu ngoặc vuông [...]"/>
+                            <ComboBoxItem Content="2 - Dấu ngoặc nhọn {...}"/>
+                        </ComboBox>
+                    </StackPanel>
+                </Border>
+
+                <!-- Debug Information -->
+                <Border Classes="section">
+                    <StackPanel>
+                        <TextBlock Classes="header" Text="🐛 Thông Tin Debug"/>
+                        
+                        <TextBlock Classes="label" Text="Log File:"/>
+                        <TextBlock Classes="value" Text="{Binding LogFilePath}"/>
+                        
+                        <TextBlock Classes="label" Text="Log Summary:"/>
+                        <TextBlock Classes="value" Text="{Binding LogSummary}" TextWrapping="Wrap"/>
+                        
+                        <Button Content="📄 Mở File Log" 
+                               Command="{Binding OpenLogFileCommand}"
+                               Padding="10,5"
+                               Margin="5"
+                               HorizontalAlignment="Left"/>
+                        
+                        <TextBlock Classes="label" Text="Dictionaries.config Status:"/>
+                        <TextBlock Classes="value" Text="{Binding ConfigFileStatus}"/>
+                        
+                        <TextBlock Classes="label" Text="Optional Dictionaries:"/>
+                        <TextBlock Classes="value" Text="{Binding OptionalDictionaries}" TextWrapping="Wrap"/>
+                        
+                        <TextBlock Classes="label" Text="App Version:"/>
+                        <TextBlock Classes="value" Text="QuickTranslator.Avalonia v1.0.0 (.NET 8.0)"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Footer Buttons -->
+        <Border Grid.Row="2" Background="White" BorderBrush="#ddd" BorderThickness="0,1,0,0" Padding="20,15">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+                <Button Content="🔄 Tải Lại Từ Điển" 
+                       Command="{Binding ReloadDictionariesCommand}"
+                       Padding="15,8"
+                       Background="#3498db"
+                       Foreground="White"
+                       BorderThickness="0"
+                       CornerRadius="4"/>
+                <Button Content="✅ Đóng" 
+                       Click="CloseButton_Click"
+                       Padding="15,8"
+                       Background="#95a5a6"
+                       Foreground="White"
+                       BorderThickness="0"
+                       CornerRadius="4"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

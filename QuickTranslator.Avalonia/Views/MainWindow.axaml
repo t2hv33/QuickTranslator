@@ -1,0 +1,309 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:QuickTranslator.Avalonia.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="700"
+        x:Class="QuickTranslator.Avalonia.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="Quick Translator - Dịch Hán Việt"
+        Width="1200" Height="700"
+        MinWidth="800" MinHeight="500">
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+
+    <Window.Styles>
+        <Style Selector="Button.tab-button">
+            <Setter Property="Background" Value="#34495e"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="15,8"/>
+            <Setter Property="Margin" Value="0,0,5,0"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        
+        <Style Selector="Button.tab-button:pointerover">
+            <Setter Property="Background" Value="#2c3e50"/>
+        </Style>
+        
+        <Style Selector="Button.tab-button.active">
+            <Setter Property="Background" Value="#3498db"/>
+        </Style>
+        
+        <Style Selector="TabItem">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="20,10"/>
+        </Style>
+        
+        <Style Selector="TextBox">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="10"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#ddd"/>
+        </Style>
+        
+        <Style Selector="TextBox:focus">
+            <Setter Property="BorderBrush" Value="#3498db"/>
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <!-- Menu Bar -->
+        <Menu Grid.Row="0" Background="#2c3e50" Foreground="White">
+            <MenuItem Header="File">
+                <MenuItem Header="Mở File" Command="{Binding OpenFileCommand}">
+                    <MenuItem.Icon>
+                        <TextBlock Text="📂" FontSize="14"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="Lưu File" Command="{Binding SaveCommand}">
+                    <MenuItem.Icon>
+                        <TextBlock Text="💾" FontSize="14"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+                <Separator/>
+                <MenuItem Header="Thoát">
+                    <MenuItem.Icon>
+                        <TextBlock Text="❌" FontSize="14"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
+            <MenuItem Header="Công Cụ">
+                <MenuItem Header="Tìm và Thay Thế">
+                    <MenuItem.Icon>
+                        <TextBlock Text="🔍" FontSize="14"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="Cài Đặt">
+                    <MenuItem.Icon>
+                        <TextBlock Text="⚙️" FontSize="14"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
+            <MenuItem Header="Trợ Giúp">
+                <MenuItem Header="Hướng Dẫn">
+                    <MenuItem.Icon>
+                        <TextBlock Text="📖" FontSize="14"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="Giới Thiệu">
+                    <MenuItem.Icon>
+                        <TextBlock Text="ℹ️" FontSize="14"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
+        </Menu>
+
+        <!-- Main Content Area -->
+        <Grid Grid.Row="1" ColumnDefinitions="1*,5,2*" Background="#ecf0f1">
+            
+            <!-- LEFT PANEL -->
+            <Grid Grid.Column="0" RowDefinitions="Auto,*">
+                <!-- Left Toolbar -->
+                <Border Grid.Row="0" Background="#34495e" Padding="10">
+                    <StackPanel Orientation="Horizontal">
+                        <Button Classes="tab-button active" Command="{Binding OpenFileCommand}" Content="Mở File"/>
+                        <Button Classes="tab-button" Command="{Binding SaveCommand}" Content="Lưu"/>
+                        <Button Classes="tab-button" Command="{Binding TranslateFromClipboardCommand}" Content="📋 Clipboard"/>
+                        <Button Classes="tab-button" Content="Tìm"/>
+                        <Button Classes="tab-button" Command="{Binding OpenSettingsCommand}" Content="⚙️ Cài Đặt"/>
+                    </StackPanel>
+                </Border>
+                
+                <!-- Left TabControl -->
+                <TabControl Grid.Row="1" 
+                           Background="White"
+                           Margin="5">
+                    <!-- Tab: Từ điển -->
+                    <TabItem Header="📖 Từ điển">
+                        <Grid RowDefinitions="Auto,*">
+                            <Border Grid.Row="0" 
+                                   Background="#2ecc71" 
+                                   Padding="10"
+                                   Margin="0,0,0,5">
+                                <TextBlock Text="Nghĩa từ điển:" 
+                                          Foreground="White" 
+                                          FontWeight="Bold"
+                                          FontSize="14"/>
+                            </Border>
+                            
+                            <ScrollViewer Grid.Row="1">
+                                <TextBlock Text="{Binding MeaningText}"
+                                          TextWrapping="Wrap"
+                                          Padding="10"
+                                          FontFamily="Microsoft YaHei, SimSun, Arial"
+                                          Background="White"/>
+                            </ScrollViewer>
+                        </Grid>
+                    </TabItem>
+                    
+                    <!-- Tab: Trung -->
+                    <TabItem Header="🇨🇳 Trung">
+                        <Grid RowDefinitions="Auto,*">
+                            <!-- Chinese Input Area -->
+                            <Border Grid.Row="0" 
+                                   Background="#3498db" 
+                                   Padding="10"
+                                   Margin="0,0,0,5">
+                                <TextBlock Text="Nhập văn bản Hán Tự:" 
+                                          Foreground="White" 
+                                          FontWeight="Bold"
+                                          FontSize="14"/>
+                            </Border>
+                            
+                            <TextBox Grid.Row="1"
+                                    Name="ChineseTextBox"
+                                    Text="{Binding ChineseText, Mode=TwoWay}"
+                                    TextWrapping="Wrap"
+                                    AcceptsReturn="True"
+                                    AcceptsTab="True"
+                                    Watermark="Nhập hoặc dán văn bản tiếng Trung vào đây...&#x0a;&#x0a;Ví dụ: 欢迎使用快速翻译器"
+                                    FontFamily="Microsoft YaHei, SimSun, Arial">
+                                <TextBox.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="📝 Update VietPhrase" Command="{Binding UpdateVietPhraseCommand}"/>
+                                        <MenuItem Header="👤 Update Name (Chính)" Command="{Binding UpdateNameCommand}"/>
+                                        <MenuItem Header="👥 Update Name (Phụ)" Command="{Binding UpdateNamePhuCommand}"/>
+                                        <MenuItem Header="🔊 Update Phiên Âm" Command="{Binding UpdatePhienAmCommand}"/>
+                                        <Separator/>
+                                        <MenuItem Header="📋 Paste" Command="{Binding TranslateFromClipboardCommand}"/>
+                                    </ContextMenu>
+                                </TextBox.ContextMenu>
+                            </TextBox>
+                        </Grid>
+                    </TabItem>
+                </TabControl>
+            </Grid>
+
+            <!-- SPLITTER -->
+            <GridSplitter Grid.Column="1" 
+                         Background="#95a5a6"
+                         ResizeDirection="Columns"
+                         HorizontalAlignment="Stretch"/>
+
+            <!-- RIGHT PANEL -->
+            <Grid Grid.Column="2" RowDefinitions="Auto,*">
+                <!-- Right Toolbar -->
+                <Border Grid.Row="0" Background="#34495e" Padding="10">
+                    <StackPanel Orientation="Horizontal">
+                        <Button Classes="tab-button" Content="Chuyển Đổi"/>
+                        <Button Classes="tab-button" Content="Sao Chép"/>
+                        <Button Classes="tab-button" Content="Xuất File"/>
+                    </StackPanel>
+                </Border>
+                
+                <!-- Right TabControl -->
+                <TabControl Grid.Row="1" 
+                           Background="White"
+                           Margin="5">
+                    <!-- Tab: VietPhrase (1 nghĩa) -->
+                    <TabItem Header="🇻🇳 Việt Cú">
+                        <Grid RowDefinitions="Auto,*">
+                            <Border Grid.Row="0" 
+                                   Background="#e74c3c" 
+                                   Padding="10"
+                                   Margin="0,0,0,5">
+                                <StackPanel>
+                                    <TextBlock Text="Bản dịch Việt Cú (VietPhrase):" 
+                                              Foreground="White" 
+                                              FontWeight="Bold"
+                                              FontSize="14"/>
+                                    <TextBlock Text="Dịch sang tiếng Việt theo cụm từ" 
+                                              Foreground="#ecf0f1" 
+                                              FontSize="11"
+                                              Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            
+                            <TextBox Grid.Row="1"
+                                    Name="VietnameseTextBox"
+                                    Text="{Binding VietnameseText, Mode=TwoWay}"
+                                    TextWrapping="Wrap"
+                                    AcceptsReturn="True"
+                                    IsReadOnly="False"
+                                    Watermark="Bản dịch tiếng Việt sẽ hiển thị ở đây..."
+                                    FontFamily="{Binding ThemeFontFamily}"
+                                    FontSize="{Binding ThemeFontSize}"
+                                    Background="{Binding ThemeBackgroundColor}"
+                                    Foreground="{Binding ThemeTextColor}"
+                                    Padding="15,20">
+                                <TextBox.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="📝 Update VietPhrase" Command="{Binding UpdateVietPhraseFromSelectionCommand}"/>
+                                        <MenuItem Header="👤 Update Name (Chính)" Command="{Binding UpdateNameFromSelectionCommand}"/>
+                                        <MenuItem Header="👥 Update Name (Phụ)" Command="{Binding UpdateNamePhuFromSelectionCommand}"/>
+                                        <MenuItem Header="🔊 Update Phiên Âm" Command="{Binding UpdatePhienAmFromSelectionCommand}"/>
+                                    </ContextMenu>
+                                </TextBox.ContextMenu>
+                            </TextBox>
+                        </Grid>
+                    </TabItem>
+                    
+                    <!-- Tab: Phiên Âm -->
+                    <TabItem Header="📝 Phiên Âm">
+                        <Grid RowDefinitions="Auto,*">
+                            <Border Grid.Row="0" 
+                                   Background="#9b59b6" 
+                                   Padding="10"
+                                   Margin="0,0,0,5">
+                                <StackPanel>
+                                    <TextBlock Text="Phiên Âm Hán Việt:" 
+                                              Foreground="White" 
+                                              FontWeight="Bold"
+                                              FontSize="14"/>
+                                    <TextBlock Text="Chú âm Hán tự bằng tiếng Việt" 
+                                              Foreground="#ecf0f1" 
+                                              FontSize="11"
+                                              Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            
+                            <TextBox Grid.Row="1"
+                                    Text="{Binding HanVietText, Mode=TwoWay}"
+                                    TextWrapping="Wrap"
+                                    AcceptsReturn="True"
+                                    IsReadOnly="False"
+                                    Watermark="Phiên âm Hán Việt sẽ hiển thị ở đây..."
+                                    FontFamily="{Binding ThemeFontFamily}"
+                                    FontSize="{Binding ThemeFontSize}"
+                                    Background="{Binding ThemeBackgroundColor}"
+                                    Foreground="{Binding ThemeTextColor}"
+                                    Padding="15,20"/>
+                        </Grid>
+                    </TabItem>
+                </TabControl>
+            </Grid>
+        </Grid>
+
+        <!-- Status Bar -->
+        <Border Grid.Row="2" 
+                Background="#34495e" 
+                Padding="10,5"
+                BorderBrush="#2c3e50"
+                BorderThickness="0,1,0,0">
+            <Grid ColumnDefinitions="*,Auto,Auto">
+                <TextBlock Grid.Column="0" 
+                          Text="{Binding StatusText}" 
+                          Foreground="White"
+                          VerticalAlignment="Center"/>
+                
+                <TextBlock Grid.Column="1" 
+                          Text="{Binding WordCount}" 
+                          Foreground="#ecf0f1"
+                          Margin="0,0,20,0"
+                          VerticalAlignment="Center"/>
+                
+                <TextBlock Grid.Column="2" 
+                          Text="🚀 TranslatorEngine Ready" 
+                          Foreground="#2ecc71"
+                          FontWeight="Bold"
+                          VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

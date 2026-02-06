@@ -23,14 +23,14 @@ namespace QuickTranslator.Avalonia.Services
                 TranslatorEngine.TranslatorEngine.LoadDictionaries();
                 
                 _dictionariesLoaded = true;
-                Console.WriteLine("✅ TranslatorEngine dictionaries loaded successfully!");
-                Console.WriteLine($"   VietPhrase entries: {TranslatorEngine.TranslatorEngine.GetVietPhraseDictionaryCount()}");
-                Console.WriteLine($"   PhienAm entries: {TranslatorEngine.TranslatorEngine.GetPhienAmDictionaryCount()}");
+                Logger.Info("✅ TranslatorEngine dictionaries loaded successfully!");
+                Logger.Info($"   VietPhrase entries: {TranslatorEngine.TranslatorEngine.GetVietPhraseDictionaryCount()}");
+                Logger.Info($"   PhienAm entries: {TranslatorEngine.TranslatorEngine.GetPhienAmDictionaryCount()}");
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"⚠️ TranslatorEngine initialization warning: {ex.Message}");
-                Console.WriteLine("   Some dictionaries may not be available");
+                Logger.Warning($"⚠️ TranslatorEngine initialization warning: {ex.Message}");
+                Logger.Warning("   Some dictionaries may not be available");
                 _dictionariesLoaded = false;
             }
         }
@@ -104,6 +104,8 @@ namespace QuickTranslator.Avalonia.Services
                 CharRange[] chinesePhraseRanges;
                 CharRange[] vietPhraseRanges;
                 
+                Logger.Info($"Converting to VietPhrase: '{chineseText.Substring(0, Math.Min(50, chineseText.Length))}'...");
+                
                 string vietPhrase = TranslatorEngine.TranslatorEngine.ChineseToVietPhrase(
                     chineseText, 
                     wrapType: 0, 
@@ -113,11 +115,20 @@ namespace QuickTranslator.Avalonia.Services
                     out vietPhraseRanges
                 );
                 
+                if (string.IsNullOrWhiteSpace(vietPhrase))
+                {
+                    Logger.Warning("ChineseToVietPhrase returned empty string");
+                    return "[Empty translation result]";
+                }
+                
+                Logger.Info($"VietPhrase conversion successful: {vietPhrase.Length} characters");
                 return vietPhrase;
             }
             catch (Exception ex)
             {
-                return $"Vietnamese phrase conversion error: {ex.Message}";
+                Logger.Error($"Vietnamese phrase conversion error: {ex.Message}");
+                Logger.Error($"Stack trace: {ex.StackTrace}");
+                return $"[Translation error: {ex.Message}]";
             }
         }
 
@@ -142,6 +153,43 @@ namespace QuickTranslator.Avalonia.Services
         public bool IsAllChinese(string text)
         {
             return TranslatorEngine.TranslatorEngine.IsAllChinese(text);
+        }
+
+        /// <summary>
+        /// Capitalize the first letter after sentence endings (. ?)
+        /// Vietnamese grammar: capitalize after periods and question marks
+        /// </summary>
+        public string CapitalizeVietnameseSentences(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+                return text;
+
+            var result = new StringBuilder(text.Length);
+            bool capitalizeNext = true; // Capitalize first character
+            
+            for (int i = 0; i < text.Length; i++)
+            {
+                char c = text[i];
+                
+                if (capitalizeNext && char.IsLetter(c))
+                {
+                    result.Append(char.ToUpper(c));
+                    capitalizeNext = false;
+                }
+                else
+                {
+                    result.Append(c);
+                }
+                
+                // Check for sentence endings: . ? !
+                if (c == '.' || c == '?' || c == '!')
+                {
+                    // Skip whitespace and capitalize next letter
+                    capitalizeNext = true;
+                }
+            }
+            
+            return result.ToString();
         }
 
         /// <summary>
