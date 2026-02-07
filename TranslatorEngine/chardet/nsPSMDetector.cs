@@ -100,7 +100,6 @@ public abstract class nsPSMDetector {
 
    protected void initVerifiers(int currVerSet) {
 
-	int idx = 0 ;
         int currVerifierSet ;
 
 	if (currVerSet >=0 && currVerSet < NO_OF_LANGUAGES ) {

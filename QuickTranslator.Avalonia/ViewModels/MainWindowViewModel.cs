@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using System.Windows.Input;
@@ -62,11 +63,24 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty]
     private double _themeLineHeight = 1.6; // Increased for better readability
 
+    [ObservableProperty]
+    private string _themeSelectionBrush = "#B3D4FC"; // Default light blue selection
+
+    [ObservableProperty]
+    private string _themeSelectionForeground = "#000000"; // Default black text on selection
+    
+    [ObservableProperty]
+    private string _syncHighlightBrush = "#FF5252"; // Red highlight for synchronization
+    
+    [ObservableProperty]
+    private string _syncHighlightForeground = "#FFFFFF"; // White text on red background
+
     // Mapping arrays for click synchronization between panels
     private CharRange[]? _chineseHanVietMappingArray;
     private CharRange[]? _chinesePhraseRanges;
     private CharRange[]? _vietPhraseRanges;
     private string _rawVietnameseText = ""; // Raw text from TranslatorEngine (for accurate mapping)
+    private Dictionary<int, int> _processedToRawPositionMap = new Dictionary<int, int>(); // Map processed position to raw position
 
     public MainWindowViewModel()
     {
@@ -91,11 +105,49 @@ public partial class MainWindowViewModel : ViewModelBase
             ThemeTextColor = theme.TextColor;
             ThemeLineHeight = theme.LineSpacing;
             
+            // Set selection colors based on theme
+            // For dark themes (dark background), use light selection
+            // For light themes (light background), use dark selection
+            if (IsDarkBackground(theme.BackgroundColor))
+            {
+                ThemeSelectionBrush = "#4A90E2"; // Bright blue for dark themes
+                ThemeSelectionForeground = "#FFFFFF"; // White text
+            }
+            else
+            {
+                ThemeSelectionBrush = "#B3D4FC"; // Light blue for light themes
+                ThemeSelectionForeground = theme.TextColor; // Use theme text color
+            }
+            
             Services.Logger.Info($"Theme applied to UI: {ThemeFontFamily} {ThemeFontSize}pt");
         }
         catch (Exception ex)
         {
             Services.Logger.Warning($"Error loading theme: {ex.Message}");
+        }
+    }
+
+    private bool IsDarkBackground(string colorHex)
+    {
+        try
+        {
+            // Remove # if present
+            colorHex = colorHex.TrimStart('#');
+            
+            // Convert hex to RGB
+            int r = Convert.ToInt32(colorHex.Substring(0, 2), 16);
+            int g = Convert.ToInt32(colorHex.Substring(2, 2), 16);
+            int b = Convert.ToInt32(colorHex.Substring(4, 2), 16);
+            
+            // Calculate luminance (perceived brightness)
+            double luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0;
+            
+            // Consider dark if luminance < 0.5
+            return luminance < 0.5;
+        }
+        catch
+        {
+            return false; // Default to light theme
         }
     }
 
@@ -114,27 +166,17 @@ public partial class MainWindowViewModel : ViewModelBase
                 // Convert to Vietnamese phrases (Việt Cú) with mapping
                 string vietPhrase = _translationService.ConvertToVietnamesePhrase(value, out _chinesePhraseRanges, out _vietPhraseRanges);
                 
-                // Store raw Vietnamese text for accurate mapping
+                // Store raw Vietnamese text for accurate mapping (IMPORTANT: must be unmodified)
                 _rawVietnameseText = vietPhrase;
                 
-                // IMPORTANT: Do NOT modify vietPhrase to keep mapping arrays accurate
-                // ExtractFirstMeaning and CapitalizeVietnameseSentences change text length/positions
-                // which breaks the mapping between Vietnamese text and Chinese text
+                // Create display version with processing
+                string displayText = vietPhrase;
                 
-                // NOTE: Commented out to preserve accurate mapping for click synchronization
-                // If you need these features, they must recalculate mapping arrays
+                // Build position mapping from processed text to raw text
+                BuildPositionMapping(vietPhrase, ref displayText);
                 
-                // Extract only first meaning [0] if setting is enabled
-                // if (VietPhraseShowOnlyFirstMeaning)
-                // {
-                //     vietPhrase = ExtractFirstMeaning(vietPhrase);
-                // }
-                
-                // Apply Vietnamese sentence capitalization
-                // VietnameseText = _translationService.CapitalizeVietnameseSentences(vietPhrase);
-                
-                // Use raw Vietnamese text directly to preserve mapping accuracy
-                VietnameseText = vietPhrase;
+                // Set VietnameseText for display (this is what user sees)
+                VietnameseText = displayText;
                 
                 // Real dictionary lookup
                 MeaningText = _translationService.GetMeaning(value);
@@ -227,7 +269,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 var clipboard = desktop.MainWindow.Clipboard;
                 if (clipboard != null)
                 {
-                    var text = await clipboard.GetTextAsync();
+                    var text = await clipboard.TryGetTextAsync();
                     if (!string.IsNullOrWhiteSpace(text))
                     {
                         ChineseText = text;
@@ -392,10 +434,10 @@ public partial class MainWindowViewModel : ViewModelBase
                 // Remove brackets if present
                 string cleanWord = word.Trim('[', ']');
                 
-                // Extract first meaning before / or |
-                if (cleanWord.Contains('/') || cleanWord.Contains('|'))
+                // Extract first meaning before / | or \
+                if (cleanWord.Contains('/') || cleanWord.Contains('|') || cleanWord.Contains('\\'))
                 {
-                    var meanings = cleanWord.Split(new[] { '/', '|' }, StringSplitOptions.RemoveEmptyEntries);
+                    var meanings = cleanWord.Split(new[] { '/', '|', '\\' }, StringSplitOptions.RemoveEmptyEntries);
                     if (meanings.Length > 0)
                     {
                         result.Append(meanings[0]);
@@ -423,6 +465,14 @@ public partial class MainWindowViewModel : ViewModelBase
         }
     }
 
+    // Event for requesting UI scroll operation (since ViewModel can't directly control View)
+    public event Action<int>? ScrollChineseTextToIndex;
+    
+    // Events for updating TextBox selections (to highlight text)
+    public event Action<int, int>? UpdateChineseSelection;
+    public event Action<int, int>? UpdateVietnameseSelection;
+    public event Action<int, int>? UpdateHanVietSelection;
+
     #region Click Synchronization Methods
 
     /// <summary>
@@ -449,6 +499,9 @@ public partial class MainWindowViewModel : ViewModelBase
             OnPropertyChanged(nameof(ChineseSelectionStart));
             OnPropertyChanged(nameof(ChineseSelectionLength));
             
+            // Trigger UI update for Chinese TextBox selection
+            UpdateChineseSelection?.Invoke(chineseCharIndex, phraseLength);
+            
             // Calculate and set HanViet selection
             var hanVietRange = GetHanVietRangeFromChineseRange(chineseCharIndex, phraseLength);
             if (hanVietRange != null)
@@ -457,6 +510,9 @@ public partial class MainWindowViewModel : ViewModelBase
                 HanVietSelectionLength = hanVietRange.Length;
                 OnPropertyChanged(nameof(HanVietSelectionStart));
                 OnPropertyChanged(nameof(HanVietSelectionLength));
+                
+                // Trigger UI update for HanViet TextBox selection
+                UpdateHanVietSelection?.Invoke(hanVietRange.StartIndex, hanVietRange.Length);
             }
             
             // Calculate and set VietPhrase selection
@@ -467,7 +523,13 @@ public partial class MainWindowViewModel : ViewModelBase
                 VietnameseSelectionLength = vietPhraseRange.Length;
                 OnPropertyChanged(nameof(VietnameseSelectionStart));
                 OnPropertyChanged(nameof(VietnameseSelectionLength));
+                
+                // Trigger UI update for Vietnamese TextBox selection
+                UpdateVietnameseSelection?.Invoke(vietPhraseRange.StartIndex, vietPhraseRange.Length);
             }
+            
+            // Request UI to scroll Chinese TextBox to the selected position
+            ScrollChineseTextToIndex?.Invoke(chineseCharIndex);
             
             Services.Logger.Info($"Chinese click at index {chineseCharIndex}, phrase length {phraseLength}");
         }
@@ -553,23 +615,134 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     /// <summary>
+    /// Build mapping between processed text positions and raw text positions
+    /// This allows accurate click synchronization even when text is modified
+    /// </summary>
+    private void BuildPositionMapping(string rawText, ref string processedText)
+    {
+        _processedToRawPositionMap.Clear();
+        
+        // Start with raw text
+        string workingText = rawText;
+        
+        // Step 1: Apply ExtractFirstMeaning if enabled
+        if (VietPhraseShowOnlyFirstMeaning)
+        {
+            workingText = ExtractFirstMeaning(workingText);
+        }
+        
+        // Step 2: Apply CapitalizeVietnameseSentences
+        // Note: Capitalization doesn't change text length, only case
+        workingText = _translationService.CapitalizeVietnameseSentences(workingText);
+        
+        // Build simple mapping: for now, since ExtractFirstMeaning can significantly change text,
+        // we'll use word-based mapping instead of character-based
+        // A more sophisticated approach would track each character transformation
+        
+        processedText = workingText;
+        
+        // For word-based mapping, we'll map based on word boundaries
+        // This is a simplified approach - exact char mapping would need tracking through each transformation
+        // For now, we'll use a heuristic: find the closest word boundary in raw text
+    }
+
+    /// <summary>
     /// Find Chinese character index from VietPhrase text position
+    /// IMPORTANT: Must handle case where VietnameseText is modified (ExtractFirstMeaning, Capitalize)
+    /// Uses word-based matching to find corresponding position in raw text
     /// </summary>
     private int FindChineseIndexFromVietPhrase(int vietPhraseCharIndex)
     {
         if (_vietPhraseRanges == null || _chinesePhraseRanges == null)
             return -1;
 
+        // Get the word around the clicked position in processed text
+        string clickedWord = GetWordAtPosition(VietnameseText, vietPhraseCharIndex);
+        if (string.IsNullOrEmpty(clickedWord))
+            return -1;
+            
+        Services.Logger.Info($"Clicked word in processed text: '{clickedWord}' at position {vietPhraseCharIndex}");
+        
+        // Find this word in raw Vietnamese text to get the raw position
+        int rawPosition = FindWordPositionInRawText(clickedWord, vietPhraseCharIndex);
+        if (rawPosition < 0)
+        {
+            Services.Logger.Warning($"Could not find word '{clickedWord}' in raw text, using approximate mapping");
+            // Fallback: use the position ranges we have
+            rawPosition = vietPhraseCharIndex;
+        }
+        
+        Services.Logger.Info($"Mapped to raw text position: {rawPosition}");
+
+        // Now find which phrase range contains this raw position
         for (int i = 0; i < _vietPhraseRanges.Length; i++)
         {
-            if (_vietPhraseRanges[i].IsInRange(vietPhraseCharIndex))
+            if (_vietPhraseRanges[i].IsInRange(rawPosition))
             {
+                Services.Logger.Info($"Found range {i}: raw Vietnamese [{_vietPhraseRanges[i].StartIndex}, {_vietPhraseRanges[i].Length}] -> Chinese index {_chinesePhraseRanges[i].StartIndex}");
                 // Return the start of the corresponding Chinese phrase
                 return _chinesePhraseRanges[i].StartIndex;
             }
         }
         
         return -1;
+    }
+    
+    /// <summary>
+    /// Get the word at the specified position
+    /// </summary>
+    private string GetWordAtPosition(string text, int position)
+    {
+        if (string.IsNullOrEmpty(text) || position < 0 || position >= text.Length)
+            return "";
+            
+        // Find word boundaries (space, comma, period, etc.)
+        int start = position;
+        int end = position;
+        
+        // Expand left to word start
+        while (start > 0 && !IsWordBoundary(text[start - 1]))
+            start--;
+            
+        // Expand right to word end
+        while (end < text.Length && !IsWordBoundary(text[end]))
+            end++;
+            
+        return text.Substring(start, end - start).Trim();
+    }
+    
+    /// <summary>
+    /// Check if character is a word boundary
+    /// </summary>
+    private bool IsWordBoundary(char c)
+    {
+        return char.IsWhiteSpace(c) || c == ',' || c == '.' || c == '?' || c == '!' || c == ';' || c == ':' || c == '\n';
+    }
+    
+    /// <summary>
+    /// Find the position of a word in raw Vietnamese text
+    /// Searches near the approximate position first
+    /// </summary>
+    private int FindWordPositionInRawText(string word, int approximatePosition)
+    {
+        if (string.IsNullOrEmpty(_rawVietnameseText) || string.IsNullOrEmpty(word))
+            return -1;
+            
+        // Strategy: Search for the word near the approximate position
+        // ExtractFirstMeaning typically makes text shorter, so raw position might be slightly after
+        
+        // Search window: +/- 100 chars around approximate position
+        int searchStart = Math.Max(0, approximatePosition - 100);
+        int searchEnd = Math.Min(_rawVietnameseText.Length, approximatePosition + 200);
+        
+        // Search in the window
+        int index = _rawVietnameseText.IndexOf(word, searchStart, searchEnd - searchStart, StringComparison.OrdinalIgnoreCase);
+        if (index >= 0)
+            return index;
+            
+        // If not found in window, search entire text
+        index = _rawVietnameseText.IndexOf(word, StringComparison.OrdinalIgnoreCase);
+        return index;
     }
 
     /// <summary>

@@ -6,7 +6,7 @@
         mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="700"
         x:Class="QuickTranslator.Avalonia.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        Icon="/Assets/avalonia-logo.ico"
+        Icon="/Assets/quicktrans-icon.png"
         Title="Quick Translator - Dịch Hán Việt"
         Width="1200" Height="700"
         MinWidth="800" MinHeight="500">
@@ -163,7 +163,9 @@
                                     AcceptsReturn="True"
                                     AcceptsTab="True"
                                     Watermark="Nhập hoặc dán văn bản tiếng Trung vào đây...&#x0a;&#x0a;Ví dụ: 欢迎使用快速翻译器"
-                                    FontFamily="Microsoft YaHei, SimSun, Arial">
+                                    FontFamily="Microsoft YaHei, SimSun, Arial"
+                                    SelectionBrush="{Binding ThemeSelectionBrush}"
+                                    SelectionForegroundBrush="{Binding ThemeSelectionForeground}">
                                 <TextBox.ContextMenu>
                                     <ContextMenu>
                                         <MenuItem Header="📝 Update VietPhrase" Command="{Binding UpdateVietPhraseCommand}"/>
@@ -231,6 +233,8 @@
                                     FontSize="{Binding ThemeFontSize}"
                                     Background="{Binding ThemeBackgroundColor}"
                                     Foreground="{Binding ThemeTextColor}"
+                                    SelectionBrush="{Binding ThemeSelectionBrush}"
+                                    SelectionForegroundBrush="{Binding ThemeSelectionForeground}"
                                     Padding="15,20">
                                 <TextBox.ContextMenu>
                                     <ContextMenu>
@@ -264,6 +268,7 @@
                             </Border>
                             
                             <TextBox Grid.Row="1"
+                                    Name="HanVietTextBox"
                                     Text="{Binding HanVietText, Mode=TwoWay}"
                                     TextWrapping="Wrap"
                                     AcceptsReturn="True"
@@ -273,6 +278,8 @@
                                     FontSize="{Binding ThemeFontSize}"
                                     Background="{Binding ThemeBackgroundColor}"
                                     Foreground="{Binding ThemeTextColor}"
+                                    SelectionBrush="{Binding ThemeSelectionBrush}"
+                                    SelectionForegroundBrush="{Binding ThemeSelectionForeground}"
                                     Padding="15,20"/>
                         </Grid>
                     </TabItem>

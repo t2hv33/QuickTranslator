@@ -175,20 +175,59 @@ namespace QuickTranslator.Avalonia.Services
         }
 
         /// <summary>
-        /// Capitalize the first letter after sentence endings (. ?)
-        /// Vietnamese grammar: capitalize after periods and question marks
+        /// Capitalize the first letter after sentence endings (. ? ! : ;)
+        /// Vietnamese grammar: capitalize after periods, question marks, exclamation marks, colons, semicolons
+        /// Also handles spacing: removes double spaces after punctuation + space in Chinese
         /// </summary>
         public string CapitalizeVietnameseSentences(string text)
         {
             if (string.IsNullOrWhiteSpace(text))
                 return text;
 
-            var result = new StringBuilder(text.Length);
-            bool capitalizeNext = true; // Capitalize first character
+            // First pass: fix double spaces after punctuation
+            // Chinese often has "， " (comma + space), which when translated adds another space
+            var normalized = new StringBuilder(text.Length);
+            bool lastWasSpace = false;
+            bool lastWasPunctuation = false;
             
             for (int i = 0; i < text.Length; i++)
             {
                 char c = text[i];
+                
+                // Remove duplicate spaces after punctuation
+                if (c == ' ')
+                {
+                    if (lastWasPunctuation && lastWasSpace)
+                    {
+                        // Skip this space (already have one after punctuation)
+                        continue;
+                    }
+                    lastWasSpace = true;
+                }
+                else
+                {
+                    lastWasSpace = false;
+                }
+                
+                if (c == ',' || c == '.' || c == '?' || c == '!' || c == ':' || c == ';')
+                {
+                    lastWasPunctuation = true;
+                }
+                else if (!char.IsWhiteSpace(c))
+                {
+                    lastWasPunctuation = false;
+                }
+                
+                normalized.Append(c);
+            }
+            
+            // Second pass: capitalize after sentence endings
+            var result = new StringBuilder(normalized.Length);
+            bool capitalizeNext = true; // Capitalize first character
+            
+            for (int i = 0; i < normalized.Length; i++)
+            {
+                char c = normalized[i];
                 
                 if (capitalizeNext && char.IsLetter(c))
                 {
@@ -200,10 +239,9 @@ namespace QuickTranslator.Avalonia.Services
                     result.Append(c);
                 }
                 
-                // Check for sentence endings: . ? !
-                if (c == '.' || c == '?' || c == '!')
+                // Check for sentence endings: . ? ! : ; and newline
+                if (c == '.' || c == '?' || c == '!' || c == ':' || c == ';' || c == '\n')
                 {
-                    // Skip whitespace and capitalize next letter
                     capitalizeNext = true;
                 }
             }

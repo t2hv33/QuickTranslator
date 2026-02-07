@@ -371,7 +371,7 @@ namespace TranslatorEngine
 			{
 				File.WriteAllText(filePath, stringBuilder.ToString(), Encoding.UTF8);
 			}
-			catch (Exception ex)
+			catch (Exception)
 			{
 				try
 				{
@@ -380,7 +380,7 @@ namespace TranslatorEngine
 				catch
 				{
 				}
-				throw ex;
+				throw;
 			}
 			if (File.Exists(filePath))
 			{
@@ -410,7 +410,7 @@ namespace TranslatorEngine
 			{
 				File.WriteAllText(filePath, stringBuilder.ToString(), Encoding.UTF8);
 			}
-			catch (Exception ex)
+			catch (Exception)
 			{
 				try
 				{
@@ -419,7 +419,7 @@ namespace TranslatorEngine
 				catch
 				{
 				}
-				throw ex;
+				throw;
 			}
 			if (File.Exists(filePath))
 			{
@@ -2918,7 +2918,7 @@ namespace TranslatorEngine
 						}));
 					}
 				}
-				catch (Exception ex)
+				catch (Exception)
 				{
 					try
 					{
@@ -2937,7 +2937,7 @@ namespace TranslatorEngine
 						{
 						}
 					}
-					throw ex;
+					throw;
 				}
 				finally
 				{

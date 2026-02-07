@@ -12,6 +12,18 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         
+        // Subscribe to scroll request from ViewModel
+        DataContextChanged += (s, e) =>
+        {
+            if (DataContext is MainWindowViewModel vm)
+            {
+                vm.ScrollChineseTextToIndex += OnScrollChineseTextToIndex;
+                vm.UpdateChineseSelection += OnUpdateChineseSelection;
+                vm.UpdateVietnameseSelection += OnUpdateVietnameseSelection;
+                vm.UpdateHanVietSelection += OnUpdateHanVietSelection;
+            }
+        };
+        
         // Attach to context menu opening event
         this.Opened += (s, e) =>
         {
@@ -132,5 +144,88 @@ public partial class MainWindow : Window
                 };
             }
         };
+    }    
+    private void OnScrollChineseTextToIndex(int index)
+    {
+        // Find Chinese TextBox and scroll to the specified index
+        if (this.FindControl<TextBox>("ChineseTextBox") is TextBox chineseBox)
+        {
+            global::Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                // Set CaretIndex to trigger scroll, then restore selection
+                chineseBox.CaretIndex = index;
+                chineseBox.SelectionStart = index;
+                chineseBox.Focus(); // Focus to ensure visibility
+                
+                QuickTranslator.Avalonia.Services.Logger.Info($"Scrolled Chinese TextBox to index {index}");
+            }, global::Avalonia.Threading.DispatcherPriority.Background);
+        }
+    }
+    
+    private void OnUpdateChineseSelection(int start, int length)
+    {
+        if (this.FindControl<TextBox>("ChineseTextBox") is TextBox chineseBox)
+        {
+            global::Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                // Temporarily set red highlight for sync
+                if (DataContext is MainWindowViewModel vm)
+                {
+                    var redBrush = new global::Avalonia.Media.SolidColorBrush(global::Avalonia.Media.Color.Parse("#FF5252"));
+                    var whiteBrush = new global::Avalonia.Media.SolidColorBrush(global::Avalonia.Media.Colors.White);
+                    chineseBox.SelectionBrush = redBrush;
+                    chineseBox.SelectionForegroundBrush = whiteBrush;
+                }
+                
+                chineseBox.SelectionStart = start;
+                chineseBox.SelectionEnd = start + length;
+                QuickTranslator.Avalonia.Services.Logger.Info($"Chinese selection: {start} length {length}");
+            }, global::Avalonia.Threading.DispatcherPriority.Background);
+        }
+    }
+    
+    private void OnUpdateVietnameseSelection(int start, int length)
+    {
+        if (this.FindControl<TextBox>("VietnameseTextBox") is TextBox vietBox)
+        {
+            global::Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                // Temporarily set red highlight for sync
+                if (DataContext is MainWindowViewModel vm)
+                {
+                    var redBrush = new global::Avalonia.Media.SolidColorBrush(global::Avalonia.Media.Color.Parse("#FF5252"));
+                    var whiteBrush = new global::Avalonia.Media.SolidColorBrush(global::Avalonia.Media.Colors.White);
+                    vietBox.SelectionBrush = redBrush;
+                    vietBox.SelectionForegroundBrush = whiteBrush;
+                }
+                
+                // Set selection immediately without delay to avoid flicker
+                vietBox.SelectionStart = start;
+                vietBox.SelectionEnd = start + length;
+                QuickTranslator.Avalonia.Services.Logger.Info($"Vietnamese selection: {start} length {length}");
+            }, global::Avalonia.Threading.DispatcherPriority.Render); // Use Render priority for immediate visual update
+        }
+    }
+    
+    private void OnUpdateHanVietSelection(int start, int length)
+    {
+        if (this.FindControl<TextBox>("HanVietTextBox") is TextBox hanVietBox)
+        {
+            global::Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                // Temporarily set red highlight for sync
+                if (DataContext is MainWindowViewModel vm)
+                {
+                    var redBrush = new global::Avalonia.Media.SolidColorBrush(global::Avalonia.Media.Color.Parse("#FF5252"));
+                    var whiteBrush = new global::Avalonia.Media.SolidColorBrush(global::Avalonia.Media.Colors.White);
+                    hanVietBox.SelectionBrush = redBrush;
+                    hanVietBox.SelectionForegroundBrush = whiteBrush;
+                }
+                
+                hanVietBox.SelectionStart = start;
+                hanVietBox.SelectionEnd = start + length;
+                QuickTranslator.Avalonia.Services.Logger.Info($"HanViet selection: {start} length {length}");
+            }, global::Avalonia.Threading.DispatcherPriority.Background);
+        }
     }
 }
